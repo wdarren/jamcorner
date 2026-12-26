@@ -241,7 +241,7 @@ function stop(reset=true){
 function mediaError(e){
  console.warn('Native playback',e && e.name);
  stop(false);
- audioSettings('瀏覽器未能播放伴奏，請先測試聲音，或改用「連續播放」。');
+ audioSettings(tr('audioError'));
 }
 function nativeStart(bar,count){
  const s=playSheet(JSON.parse(JSON.stringify(state))),m={s,bar,pre:count?Math.round(sec(s)*SR)/SR:0,duration:Math.round(sec(s)*s.seq.length*SR)/SR,seeking:true};
@@ -284,12 +284,12 @@ function fallback(e,lead=false){
  console.warn('Web Audio',e&&e.name);
  let p=Math.max(0,pos());
  mode='native';
- toast('已改用相容播放');
+ toast(tr('fallback'));
  startAt(p,lead&&p===0)
 }
 function startAt(bar,count=false){
  clearEngine();bar=Math.min(spanCount(state)-.001,Math.max(0,bar));offset=bar;
- if(!hasSound(state)){showTransport();toast('所有音軌都已靜音，請按混音器的「重設」。');return}
+ if(!hasSound(state)){showTransport();toast(tr('muted'));return}
  if(mode!=='live'){nativeStart(bar,count);return}
  const token=seqId;
  starting=true;
@@ -318,7 +318,7 @@ function seek(value){
 function changed(onBar=false){
  const p=pos();offset=p>=spanCount(state)?0:Math.max(0,p);
  if(onBar&&playing&&cur&&hasSound(state)){
-  try{if(liveStart(0,false,true)){toast('將在下一小節切換');return}}
+  try{if(liveStart(0,false,true)){toast(tr('nextBar'));return}}
   catch(e){console.warn('Bar transition',e.name)}
  }
  if(playing||starting)startAt(offset,p<0&&state.count);
@@ -356,7 +356,7 @@ function auditionNote(samples){
  for(let j=0;j<n;j++)v.setInt16(44+j*2,30000*Math.tanh(samples[j]*2.8),true);
  if(clip)URL.revokeObjectURL(clip);
  clip=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));previewNote.src=clip;
- previewNote.play().catch(()=>{if($('#feedback'))$('#feedback').textContent='請先在混音器測試聲音。'})
+ previewNote.play().catch(()=>{if($('#feedback'))$('#feedback').textContent=tr('testFirst')})
 }
 // Keep a copy of the sample credits with downloaded audio, after the PCM data.
 async function addWavCredits(wav){

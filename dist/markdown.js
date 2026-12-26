@@ -8,18 +8,18 @@ const yamlOptions={maxDepth:24,maxAliases:0};
 function readHeader(text){
  if(!text.trim()||text.split("\n").every(l=>!l.trim()||l.trim().startsWith("#")))return {};
  let obj;
- try{obj=jsyaml.load(text,yamlOptions)??{}}catch(e){throw Error('YAML 設定有誤，請檢查縮排、冒號及重複的欄位。')}
- if(typeof obj!=='object'||Array.isArray(obj))throw Error('請用「欄位名稱: 值」設定 YAML。');
+ try{obj=jsyaml.load(text,yamlOptions)??{}}catch(e){throw Error(tr('badYaml'))}
+ if(typeof obj!=='object'||Array.isArray(obj))throw Error(tr('yamlFormat'));
  return obj
 }
 function chartParts(source){
- if(typeof source!=='string'||new Blob([source]).size>maxChartBytes)throw Error('請選擇 512 KB 以內的 Markdown 文件。');
+ if(typeof source!=='string'||new Blob([source]).size>maxChartBytes)throw Error(tr('mdSize'));
  const crlf=source.includes('\r\n'),bom=source.startsWith('\uFEFF');
  const lines=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n');
  let front='';
  if(lines[0].trim()==='---'){
   const to=lines.findIndex((x,i)=>i>0&&/^(---|\.\.\.)\s*$/.test(x));
-  if(to<1)throw Error('YAML 設定缺少結尾的 ---。');
+  if(to<1)throw Error(tr('yamlEnd'));
   front=lines.splice(0,to+1).slice(1,-1).join('\n')
  }
  const meta=readHeader(front);
@@ -32,7 +32,7 @@ function chartParts(source){
   if(/^#{1,6}\s+/.test(line)){
    if(start>=0&&end===lines.length)end=i;
    if(/^#{1,6}\s+(?:chords|和弦進行|和弦)\s*#*$/i.test(line)){
-    if(start>=0)throw Error('請將和弦合併至同一個 ## Chords 段落。');
+    if(start>=0)throw Error(tr('singleSection'));
     start=i+1
    }
   }
@@ -40,7 +40,7 @@ function chartParts(source){
  const implicit=start===-1;
  if(implicit){
   start=lines.findIndex(x=>/^\s*[|｜]/.test(x));
-  if(start<0||lines.slice(0,start).some(x=>x.trim()&&!/^#\s+/.test(x)))throw Error('找不到和弦。請在 ## Chords 下方寫入 | Am | F | C | G |。');
+  if(start<0||lines.slice(0,start).some(x=>x.trim()&&!/^#\s+/.test(x)))throw Error(tr('missing'));
   end=lines.findIndex((x,i)=>i>start&&/^\s*#{1,6}\s+/.test(x));if(end<0)end=lines.length
  }
  const rows=[];
@@ -52,13 +52,13 @@ function chartParts(source){
   if(/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(l))continue;
   rows.push(i)
  }
- if(!rows.length)throw Error('Chords 段落沒有和弦。');
+ if(!rows.length)throw Error(tr('empty'));
  return {front,meta,lines,rows,start,implicit,title,crlf,bom}
 }
 function fromMarkdown(text,filename=''){
  const {lines,rows,meta:m,title}=chartParts(text);
  const s=ensureRhythm(clone(initial));
- const fail=k=>{throw Error('請檢查 YAML 的 '+k+' 設定。')};
+ const fail=k=>{throw Error(tr('badField',k))};
  function num(key,n,lo,hi){
   if(typeof n==='string'&&/^[+-]?\d+$/.test(n))n=Number(n);
   if(!Number.isInteger(n)||n<lo||n>hi)fail(key);return n
@@ -66,7 +66,7 @@ function fromMarkdown(text,filename=''){
  function option(k,list,def){
   if(m[k]==null)return def;
   const found=list.findIndex(x=>String(x).toLowerCase()===String(m[k]).trim().toLowerCase());
-  if(found===-1)fail(k+'（'+list.join('、')+'）');return found
+  if(found===-1)fail(tr('allowed',k,list.join(tr('optionSeparator'))));return found
  }
  function flag(key,v){if(typeof v!=='boolean')fail(key);return v}
  s.style=Object.keys(variations)[option('style',Object.keys(variations),0)];
@@ -103,10 +103,10 @@ function fromMarkdown(text,filename=''){
     if(!bar||bits.length>N)throw Error();
     seq.push(bar)
    }
-  }catch{throw Error('請檢查第 '+(seq.length+1)+' 小節的和弦或拍數。'+s.meter+' 每小節最多 '+N+' 拍。')}
-  if(seq.length>64)throw Error('最多支援 64 小節，請縮短和弦進行。')
+  }catch{throw Error(tr('barError',seq.length+1,s.meter,N))}
+  if(seq.length>64)throw Error(tr('tooMany'))
  }
- if(!seq.length)throw Error('請至少輸入 1 小節。');
+ if(!seq.length)throw Error(tr('tooFew'));
  s.range=null;
  if(m.range!=null){
   if(!Array.isArray(m.range)||m.range.length!==2)fail('range');
@@ -142,7 +142,7 @@ function writeHeader(front,meta,settings){
  for(const key of chartFields)if(!used.has(key))result.push(key+': '+JSON.stringify(settings[key]));
  const newText=result.join('\n'),check=readHeader(newText);
  for(const [k,v] of Object.entries({...meta,...settings}))if(JSON.stringify(check[k])!==JSON.stringify(v))
-  throw Error('無法完整保留 YAML 的 '+k+' 欄位。請使用每行一個欄位的格式。');
+  throw Error(tr('yamlKeep',k));
  return newText
 }
 function chartRow(bar,N){
@@ -168,6 +168,6 @@ function toMarkdown(s,title){
  if(crlf)out=out.replaceAll('\n','\r\n');
  if(bom)out='\uFEFF'+out;
  const replay=fromMarkdown(out);
- if(JSON.stringify(replay.home)!==JSON.stringify(s.home))throw Error('請確認 ## Chords 中只包含和弦進行。');
+ if(JSON.stringify(replay.home)!==JSON.stringify(s.home))throw Error(tr('onlyChords'));
  return out
 }

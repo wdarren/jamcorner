@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const get = f => fs.readFileSync(f, 'utf8');
 const html = get('index.html');
 const version = get('../VERSION').trim();
-for (const text of [html, get('ui.js'), get('credits.txt'), get('../README.md')]) assert(text.includes('JamCorner '+version));
-for (const [,src] of (html + get('ui.js') + get('style.css')).matchAll(/(?:src="|href="|url\()([\w.-]+(?:\/[\w.-]+)*\.[a-z0-9]+)(?:[?"]|\))/g)) {
+for (const text of [html, get('i18n.js'), get('../README.zh-TW.md'), get('credits.txt'), get('../README.md')]) assert(text.includes('JamCorner '+version));
+for (const [,src] of (html + get('guide.js') + get('ui.js') + get('style.css')).matchAll(/(?:src="|href="|url\()([\w.-]+(?:\/[\w.-]+)*\.[a-z0-9]+)(?:[?"]|\))/g)) {
   assert(fs.statSync(src).size > 0,src);
 }
 const files = [...html.matchAll(/<script src="([\w.-]+\.js)/g)].map(m=>m[1]);

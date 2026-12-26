@@ -1,6 +1,6 @@
 const fs=require("fs"), assert=require('node:assert/strict'),yaml=require(process.cwd()+'/js-yaml.js');
 const get=k=>fs.readFileSync(k+'.js','utf8');
-const body=['music','arrange','score','feel','markdown'].map(get).join('\n')+'\n'+get('ui').split('\n').filter(l=>l.startsWith('const initial=')||l.startsWith('const clone=')).join('\n');
+const body=['i18n','music','arrange','score','feel','markdown'].map(get).join('\n')+'\n'+get('ui').split('\n').filter(l=>l.startsWith('const initial=')||l.startsWith('const clone=')).join('\n');
 const run=()=>{
  const example='---\ntitle: Slow Blues\nbpm: 80\nmeter: 4/4\nstyle: Blues\nvariation: Slow Blues\ntags:\n  - guitar\n  - Jazz\nextra:\n  x: 75\n---\n\n## Chords\n\n| Am | F | C | G |\n| Am | F | C | G |\n| Am F | C G | Am F | C G |\n\n## Notes\n\n練習 Am Pentatonic\n[[song]]\n| not | a chord |\n';
  const s=fromMarkdown(example);
