@@ -1,0 +1,90 @@
+JamCorner Studio · 2026-12-26
+Adapted by JamCorner from AVLDrumkits-BlackPearl-2023 by Glen MacArthur.
+Source  https://www.bandshed.net/sounds/AVLDrumkits_H2/AVLDrumkits-BlackPearl-2023.h2drumkit
+Archive SHA256  d79621bc36f11e9ea307503eb8ae28881fd53dcc09c51278034ff65d85b56068
+The JamCorner Studio sample bank (studio-kit.js) is distributed under
+CC BY-SA 3.0, including the author's music exception below.
+https://creativecommons.org/licenses/by-sa/3.0/
+Edits include layer selection, trimming, 32 kHz mono resampling,
+high-pass filtering, level balancing, fades, key mapping and PCM packing.
+Each entry contains gain and base64-encoded signed 16-bit little-endian PCM.
+
+AVL-Drumkits CC-BY-SA 3.0 License
+
+
+
+
+AVL-Drumkits
+=======
+Created by: Glen MacArthur 2015
+Formats: SFZ, SF2, h2drumkit
+Website: http://www.bandshed.net/avldrumkits/
+Contact: info@bandshed.net
+
+
+
+
+License
+=======
+CC-BY-SA with the following exception:
+
+The by-sa condition is imperative if you modify the samples
+themselves or create new sample libraries with this licensed product.
+However, produced music and other non-sample-library works can be
+licensed freely.
+
+Attribution means keeping all authors information and this readme-file or
+its content in the release
+
+If you want to create a fork, a modified version, of this sample library
+you have to release and distribute it under a different name.
+
+
+http://creativecommons.org/licenses/by-sa/3.0/
+
+Sample map
+d36_0  36-Pearl-22-Kick-1.wav
+d36_1  36-Pearl-22-Kick-3.wav
+d36_2  36-Pearl-22-Kick-5.wav
+d37_0  37-Pearl-14-SideStick-1.wav
+d37_1  37-Pearl-14-SideStick-3.wav
+d37_2  37-Pearl-14-SideStick-5.wav
+d38_0  38-Pearl-14-Snare-1.wav
+d38_1  38-Pearl-14-Snare-3.wav
+d38_2  38-Pearl-14-Snare-5.wav
+d40_0  40-Pearl-14-SnareEdge-1.wav
+d40_1  40-Pearl-14-SnareEdge-3.wav
+d40_2  40-Pearl-14-SnareEdge-5.wav
+d51_0  51-SabianAAX-20-Ride-1.wav
+d51_1  51-SabianAAX-20-Ride-3.wav
+d51_2  51-SabianAAX-20-Ride-5.wav
+d53_0  53-SabianAAX-20-RideBell-1.wav
+d53_1  53-SabianAAX-20-RideBell-3.wav
+d53_2  53-SabianAAX-20-RideBell-5.wav
+d44_0  44-Sabian-13-HatPedal-1.wav
+d44_1  44-Sabian-13-HatPedal-3.wav
+d44_2  44-Sabian-13-HatPedal-5.wav
+d42_0  42-Sabian-13-HatClosed-1.wav
+d42_1  42-Sabian-13-HatClosed-3.wav
+d42_2  42-Sabian-13-HatClosed-5.wav
+d46_0  46-Sabian-13-HatSemi-1.wav
+d46_1  46-Sabian-13-HatSemi-3.wav
+d46_2  46-Sabian-13-HatSemi-5.wav
+d26_0  48-Sabian-13-HatSwish-1.wav
+d26_1  48-Sabian-13-HatSwish-3.wav
+d26_2  48-Sabian-13-HatSwish-5.wav
+d48_0  47-Pearl-12-TomEdge-1.wav
+d48_1  47-Pearl-12-TomEdge-3.wav
+d48_2  47-Pearl-12-TomEdge-5.wav
+d45_0  45-Pearl-12-Tom-1.wav
+d45_1  45-Pearl-12-Tom-3.wav
+d45_2  45-Pearl-12-Tom-5.wav
+d43_0  41-Pearl-16-FloorTom-1.wav
+d43_1  41-Pearl-16-FloorTom-3.wav
+d43_2  41-Pearl-16-FloorTom-5.wav
+d55_0  55-Zildjian-10-Splash-1.wav
+d55_1  55-Zildjian-10-Splash-3.wav
+d55_2  55-Zildjian-10-Splash-5.wav
+d57_0  39-HandClap-1.wav
+d57_1  39-HandClap-3.wav
+d57_2  39-HandClap-5.wav

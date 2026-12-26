@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="自訂和弦、小節數與速度，搭配鼓、貝斯和鋼琴伴奏練習吉他。"><meta name="apple-mobile-web-app-title" content="JamCorner">
+<meta name="theme-color" content="#f6f7fc">
+<title>JamCorner 1.0 · 吉他伴奏練習室</title>
+<link rel="icon" href="brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="brand/jamcorner.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png" sizes="180x180">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JamCorner">
+<meta property="og:title" content="JamCorner · 吉他伴奏練習室">
+<meta property="og:description" content="輸入和弦、設定速度，讓鼓、貝斯與鍵盤陪你練琴。支援 10 種樂風、移調、循環與 WAV 匯出。">
+<link rel="stylesheet" href="style.css?v=jc1.0"><link rel="preload" href="bank.js?v=jc1.0" as="script"><link rel="preload" href="tones.js?v=jc1.0" as="script">
+</head>
+<body>
+<section id="startup" class="wrap"><b>正在載入 JamCorner 音源…</b>
+<p>首次開啟需載入約 14 MB 的樂器取樣。載入完成後，點一下播放鍵即可開始練習。</p>
+<div id="clipbox"><p>按下方的播放鍵，應該會聽到 4 秒的鼓、貝斯與鋼琴。</p>
+<audio id="testclip" preload="none" controls playsinline aria-label="四秒測試音樂" src="sample.mp3?v=jc1.0"></audio></div>
+</section>
+<audio id="nativeTrack" playsinline preload="auto"></audio><audio id="previewNote" playsinline preload="auto"></audio>
+<header><div class="wrap bar">
+<div class="brand"><img src="brand/jamcorner.svg" alt="" width="40" height="40"><span>JamCorner</span></div>
+<nav>
+<button id="markdown" class="soft" aria-label="Markdown 檔案" title="開啟或另存 Markdown"><i data-icon="file"></i><span>Markdown</span></button>
+<button id="library" aria-label="我的練習" title="我的練習" class="soft"><i data-icon="folder"></i><span>我的練習</span></button>
+<button id="download" aria-label="匯出 WAV" title="匯出 WAV" class="soft"><i data-icon="download"></i><span id="progress">匯出 WAV</span></button>
+<button id="help" class="plain" title="使用說明" aria-label="使用說明"><i data-icon="help"></i></button>
+</nav></div></header>
+<main class="wrap">
+<section class="top">
+<div class="row">
+<button id="allStyles" aria-label="所有樂風">樂風 <svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+<div class="tempo"><button class="plain" id="tap" title="跟著節拍拍點測速" aria-label="拍點測速"><i data-icon="metro"></i><span>TAP</span></button>
+<button id="slower" aria-label="減慢速度"><i data-icon="minus"></i></button>
+<label><span id="pulse"><svg width="17" height="22" viewBox="0 0 17 22" fill="currentColor" aria-hidden="true"><ellipse cx="5.5" cy="16" rx="4.8" ry="3.6" transform="rotate(-22 5.5 16)"/><path d="M8.1 2h2v14h-2z"/><circle cx="14" cy="16" r="1.6"/></svg></span><input type="number" id="bpm" min="40" max="220" inputmode="numeric" aria-label="BPM"> BPM</label>
+<button id="faster" aria-label="加快速度"><i data-icon="plus"></i></button>
+<button id="lockBpm" aria-label="鎖定 BPM" title="切換樂風時鎖定速度"></button>
+<input class="slider" type="range" min="40" max="220" id="speed" aria-label="速度">
+</div>
+</div>
+<div id="styles" role="group" aria-label="樂風"></div>
+<div class="arrangement">
+ <span class="rhythmLabel">節奏</span>
+ <div id="variants" role="group" aria-label="節奏"></div>
+ </div>
+<div class="performance">
+ <div class="dynamic"><span>演奏強度</span><div id="power" role="group" aria-label="演奏強度"><button>輕柔</button><button>標準</button><button>強勁</button></div></div>
+ <label class="fill">鼓過門<span class="sel"><select id="fill" aria-label="鼓過門"><option value="0">關閉</option><option value="4">每 4 小節</option><option value="8">每 8 小節</option><option value="12">每 12 小節</option></select></span></label>
+ <label class="move">貝斯走位<span class="sel"><select id="movement" aria-label="貝斯走位"><option value="0">跟隨樂風</option><option value="1">根音</option><option value="2">Walking</option></select></span></label>
+ <label class="timeSig"><span>拍號</span><span class="meterSelect"><select id="meter" aria-label="拍號"></select><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span></label>
+</div>
+<section class="groove" aria-label="演奏細節">
+ <div class="choice"><span>編曲密度</span><div class="switchset" id="complexity" role="group" aria-label="編曲密度"><button title="精簡鼓點、根音及長音">Simple</button><button title="保留樂風原有的編曲">Standard</button><button title="加入鬼音、切分與貝斯銜接">Rich</button></div></div>
+ <div class="choice"><span>Humanize</span><div class="switchset" id="humanize" role="group" aria-label="Humanize"><button title="對齊節拍">Tight</button><button title="自然的時差和力度">Natural</button><button title="更明顯的時差和力度">Loose</button></div></div>
+ <div class="choice swing"><label for="swing">Swing</label><button id="autoSwing" aria-label="自動 Swing" title="還原樂風原本的律動">自動</button><input type="range" class="slider" id="swing" min="50" max="75" step="1" aria-label="Swing 比例"><output for="swing" id="swingValue">50%</output></div>
+</section>
+</section>
+<div class="columns">
+<section class="panel sheet">
+<div class="row heading">
+<h2>和弦進行</h2>
+<div class="tools">
+<button id="paste" class="plain"><i data-icon="edit"></i>整段編輯</button>
+<div class="counter">
+<button id="less" aria-label="減少小節"><i data-icon="minus"></i></button>
+<label><input id="bars" type="number" inputmode="numeric" min="1" max="64" aria-label="小節數">小節</label>
+<button id="more" aria-label="增加小節"><i data-icon="plus"></i></button>
+</div></div></div>
+<div class="subtools"><button id="shift" class="plain" aria-label="移調"><span class="accidental">♭♯</span><span id="keyValue">移調</span></button><button id="ab" class="plain" title="設定 A–B 片段"><i data-icon="repeat"></i><span>A–B 循環</span></button><div class="tools"><button id="undo" class="plain" title="復原" aria-label="復原"><i data-icon="undo"></i></button><button id="redo" class="plain" title="重做" aria-label="重做"><i data-icon="redo"></i></button></div></div>
+<div class="scroll" id="scroll"><div id="grid"></div></div>
+<div class="row foot"><span><i data-icon="pointer"></i>點小節可逐拍換和弦、插入或複製</span><button id="releaseRange" class="plain" hidden>全曲</button></div>
+</section>
+<section class="panel mixer"><div class="row heading"><h2>混音器</h2><div class="tools"><button class="plain" id="audioSettings" title="測試聲音與切換播放方式"><i data-icon="speaker"></i>測試聲音</button><button class="plain" id="reset" title="重設混音器"><i data-icon="reset"></i>重設</button></div></div>
+<div id="channels"></div></section>
+</div>
+<div class="dock">
+<section class="panel playbar" aria-label="播放控制">
+<div class="buttons">
+<button class="plain" id="home" title="回到開頭" aria-label="回到開頭"><i data-icon="home"></i></button>
+<button id="play" aria-label="播放" title="播放（空白鍵）"><i data-icon="play"></i></button>
+<button class="plain" id="loop" title="循環播放" aria-label="循環播放"><i data-icon="repeat"></i></button>
+</div>
+<div id="now" aria-label="目前和弦"><b></b><small></small></div><div class="timeline">
+<span id="elapsed">0:00</span>
+<div class="seek"><canvas id="wave"></canvas><input type="range" min="0" max="10000" aria-label="播放位置" value="0" id="seek"></div>
+<span id="total">0:24</span>
+</div>
+<div class="settings">
+<button id="count" aria-label="預備拍" class="soundOption" title="從頭播放前預備一小節"><i data-icon="count"></i><span>預備拍</span></button>
+<button id="click" aria-label="節拍器" class="soundOption" title="節拍器"><i data-icon="metro"></i><span>節拍器</span></button>
+</div>
+</section>
+</div>
+</main>
+<dialog id="popup" aria-labelledby="dlgtitle"><div class="row"><h2 id="dlgtitle"></h2><button id="close" class="plain" aria-label="關閉"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
+<div id="notice" role="status"></div>
+<script src="bank.js?v=jc1.0"></script><script src="tones.js?v=jc1.0"></script><script src="studio-kit.js?v=jc1.0"></script><script src="percussion.js?v=jc1.0"></script><script src="rhythms.js?v=jc1.0"></script><script src="music.js?v=jc1.0"></script><script src="arrange.js?v=jc1.0"></script><script src="score.js?v=jc1.0"></script><script src="feel.js?v=jc1.0"></script><script src="palette.js?v=jc1.0"></script><script src="player.js?v=jc1.0"></script><script src="js-yaml.js?v=jc1.0"></script><script src="markdown.js?v=jc1.0"></script><script src="ui.js?v=jc1.0"></script>
+</body></html>

@@ -1,0 +1,26 @@
+'use strict';
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const get = f => fs.readFileSync(f, 'utf8');
+const html = get('index.html');
+const version = get('../VERSION').trim();
+for (const text of [html, get('ui.js'), get('credits.txt'), get('../README.md')]) assert(text.includes('JamCorner '+version));
+for (const [,src] of (html + get('ui.js') + get('style.css')).matchAll(/(?:src="|href="|url\()([\w.-]+(?:\/[\w.-]+)*\.[a-z0-9]+)(?:[?"]|\))/g)) {
+  assert(fs.statSync(src).size > 0,src);
+}
+const files = [...html.matchAll(/<script src="([\w.-]+\.js)/g)].map(m=>m[1]);
+const body = files.filter(n=>!['js-yaml.js','ui.js'].includes(n)).map(get).join('\n')+'\n'+get('ui.js').split('\n').filter(l=>/^const (initial|clone)=/.test(l)).join('\n');
+const test = async (doc) => {
+  const state = fromMarkdown(doc);
+  assert.equal(state.seq.length,12);
+  assert.equal(state.seq[8],'Am:.:F');
+  const clip = await exportWav({...state,seq:['Am'],home:['Am']});
+  const data = Buffer.from(await clip.arrayBuffer());
+  assert.equal(data.toString('ascii',0,4),'RIFF');
+  assert.equal(data.length,data.readUInt32LE(4)+8);
+  assert(data.includes('JamCorner Studio'));
+  assert(data.includes('Glen MacArthur'));
+  assert(data.includes('Google LLC'));
+  console.log('PASS site assets, published example and WAV attribution');
+};
+new Function('document','assert','jsyaml','$','doc',body+'\nreturn ('+test.toString()+')(doc)')({getElementById:()=>({})},assert,require(process.cwd()+'/js-yaml.js'),()=>({}),get('../examples/slow-blues.md')).catch(e=>{console.error(e);process.exitCode=1});

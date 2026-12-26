@@ -1,0 +1,24 @@
+JamCorner percussion · 2026-12-26
+Versilian Community Sample Library by Versilian Studios LLC
+https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+Selections trimmed, converted to mono 32 kHz, filtered, levelled, faded and encoded for playback.
+
+d60_0  Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v1_rr1_Mid.wav
+d60_1  Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v2_rr1_Mid.wav
+d60_2  Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v3_rr1_Mid.wav
+d61_0  Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v1_rr1_Mid.wav
+d61_1  Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v2_rr1_Mid.wav
+d61_2  Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v3_rr1_Mid.wav
+d75_0  Idiophones/Struck Idiophones/Claves/Claves1_Hit_v1_rr1_Mid.wav
+d75_1  Idiophones/Struck Idiophones/Claves/Claves1_Hit_v2_rr1_Mid.wav
+d75_2  Idiophones/Struck Idiophones/Claves/Claves1_Hit_v3_rr1_Mid.wav
+d56_0  Idiophones/Struck Idiophones/Cowbells/Cowbell1_Hit_v2_rr1_Mid.wav
+d56_1  Idiophones/Struck Idiophones/Cowbells/Cowbell1_Hit_v3_rr1_Mid.wav
+d56_2  Idiophones/Struck Idiophones/Cowbells/Cowbell1_Hit_v4_rr1_Mid.wav
+d70_0  Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerLowFaster_Down_rr1.wav
+d70_1  Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr1.wav
+d70_2  Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr2.wav
+d39_0  Idiophones/Struck Idiophones/Claps/Clap_rr6.wav
+d39_1  Idiophones/Struck Idiophones/Claps/SoloClap_vl2.wav
+d39_2  Idiophones/Struck Idiophones/Claps/SoloClap_vl3.wav

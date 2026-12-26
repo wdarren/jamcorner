@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="name">
+  <title id="name">JamCorner</title>
+  <defs>
+    <linearGradient id="cyan" x1="22%" y1="65%" x2="100%" y2="100%">
+      <stop stop-color="#09fff0"/><stop offset="1" stop-color="#00bdbd"/>
+    </linearGradient>
+    <linearGradient id="indigo" x1="0" y1="92%" x2="100%" y2="32%">
+      <stop stop-color="#58cdfb"/><stop offset=".6" stop-color="#6043ff"/><stop offset="1" stop-color="#9581ff"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="100%" x2="100%" y2="66%">
+      <stop stop-color="#ff87ae"/><stop offset=".48" stop-color="#fd37be"/><stop offset="1" stop-color="#ff3498"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="#090e25"/>
+  <g transform="translate(57 54)">
+    <path fill="url(#cyan)" d="M25 281 51 234H198C231 234 256 208 256 174V108L296 83V176C296 235 254 281 196 281Z"/>
+    <path fill="url(#indigo)" d="M3 342 30 293H206C264 293 308 249 308 190V65L347 41V202C347 279 290 342 209 342Z"/>
+    <path fill="url(#pink)" d="M0 404 28 354H217C296 354 359 293 359 208V24L398 0V217C398 322 325 404 227 404Z"/>
+  </g>
+</svg>
