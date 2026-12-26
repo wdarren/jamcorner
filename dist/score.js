@@ -56,7 +56,7 @@ function normaliseKey(s){
  }
  return s
 }
-const keyLabel=n=>n===0?'移調':'移調 '+(n>0?'+':'')+n;
+const keyLabel=n=>tr('transpose')+(n===0?'':' '+(n>0?'+':'')+n);
 function barText(b){
  if(!b.includes(':'))return b;
  return '['+b.split(':').join(' ')+']'
@@ -66,7 +66,7 @@ function readBars(raw,N){
  function take(bits){
   if(!bits.length)return;
   const bar=canonical(bits);
-  if(!bar||bits.length>N)throw Error('請檢查第 '+(out.length+1)+' 小節，每小節最多 '+N+' 拍，第一拍要有和弦。');
+  if(!bar||bits.length>N)throw Error(tr('badBar',out.length+1,N));
   out.push(bar)
  }
  const clean=raw.trim().replace(/[｜]/g,'|').replace(/[，,、;；]/g,' ').replace(/[［]/g,'[').replace(/[］]/g,']');
@@ -83,7 +83,7 @@ function readBars(raw,N){
    else take(token.split(':'))
   }
  }
- if(out.length<1||out.length>64)throw Error('請輸入 1 至 64 小節');
+ if(out.length<1||out.length>64)throw Error(tr('length'));
  return out
 }
 const startBar=s=>s.range?s.range[0]-1:0;

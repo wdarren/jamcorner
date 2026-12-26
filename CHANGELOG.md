@@ -1,11 +1,17 @@
-# JamCorner 版本紀錄
+# JamCorner changelog
+
+## 1.1 · Unreleased
+
+- Switch between English and Traditional Chinese during practice. JamCorner uses the browser language on the first visit and remembers manual changes.
+- Read the in-app guide, control descriptions and validation messages in either language. Existing charts, saved sessions and user notes keep their original content.
+- Open the production site from either README and use one bilingual Slow Blues chart.
 
 ## 1.0 · 2026-12-26
 
-JamCorner 首次公開發行，沿用試用版的完整伴奏功能和同一網址的瀏覽器練習紀錄。
+First public release. Existing practice sessions remain available in the same browser at the same site address.
 
-- **編曲**　10 種樂風、56 種節奏與 7 種拍號。可調整演奏強度、編曲密度、Humanize、Swing、鼓過門和貝斯走位。
-- **練習**　逐拍編輯和弦、移調、鎖定 BPM、預備拍、節拍器及 A–B 循環。連續播放可在下一小節切換樂風。
-- **檔案**　開啟或另存 Markdown，自動解析 1 到 64 小節，保留筆記與自訂欄位。匯出 WAV 時附上音源署名。
-- **品牌**　採用三色 J 標誌，提供 SVG、分頁圖示及 iPad 主畫面圖示。
-- **專案**　提供範例譜、音源與授權清單、部署說明及自動化測試。
+- Play 56 rhythms across 10 styles and seven meters. Adjust intensity, density, Humanize, Swing, drum fills and bass movement.
+- Edit individual beats, transpose, lock the tempo, count in and loop a range. Switch styles at the next bar during continuous playback.
+- Read and save Markdown charts of 1–64 bars with notes and custom fields. Export WAV audio with embedded credits.
+- Added the three-color J logo, SVG, favicon and iPad home screen icon.
+- Included a sample chart, credits, license notices, deployment instructions and automated tests.

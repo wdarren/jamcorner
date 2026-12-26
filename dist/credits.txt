@@ -1,4 +1,4 @@
-JamCorner 1.0 · Music & sample credits
+JamCorner 1.1 · Music & sample credits
 
 Groove MIDI Dataset © Google LLC (CC BY 4.0)
 https://magenta.tensorflow.org/datasets/groove

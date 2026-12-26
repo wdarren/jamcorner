@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('node:assert/strict');
-const files=['bank','tones','studio-kit','percussion','feel','music','rhythms','arrange','score','palette','player'];
+const files=['i18n','bank','tones','studio-kit','percussion','feel','music','rhythms','arrange','score','palette','player'];
 const run=()=>{
  const events=[];
  const connectable=()=>({connect(n){return n},disconnect(){},gain:{setTargetAtTime(){},cancelScheduledValues(){},setValueAtTime(){},linearRampToValueAtTime(){}},delayTime:{}});
