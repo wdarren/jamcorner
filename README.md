@@ -2,11 +2,19 @@
 
 <p align="center"><img src="dist/brand/jamcorner.svg" width="90" height="90" alt="JamCorner"></p>
 
-# JamCorner 1.1
+# JamCorner 1.2
 
-Build a backing track for guitar practice. Enter chords, pick a rhythm and play along with drums, bass and keys. JamCorner runs in your browser on desktop, tablet and phone. No account or installation required.
+Choose guitar or bass, enter chords and play with a backing band. The four-track mixer controls drums, bass, keys and rhythm guitar. JamCorner runs in your browser on desktop, tablet and phone. No account or installation required.
 
 **[Open JamCorner](https://jamcorner.logicresonance.com/)** · [Example chart](examples/slow-blues.md) · [Changelog](CHANGELOG.md) · [Sample credits](dist/credits.txt)
+
+[User guide](docs/guide.md) · [Bass Pocket example](examples/bass-pocket.md)
+
+## Play bass or guitar
+
+Select **Bass** to leave the bass line to you. The kick and snare are more prominent, keys play higher and the rhythm guitarist takes the fourth track. Try Funk → Pocket at 96 BPM. To hear the reference bass, unmute **Bass** in the mixer.
+
+Select **Guitar** for the original trio. Unmute **Guitar** to add rhythm guitar behind your solo. Choose Clean Electric, Crunch Electric, Distortion Electric, Acoustic Guitar or Muted Guitar. **Auto** follows the rhythm. Both modes remember their own mixes and share the chart, tempo, key and loop.
 
 ## Play a Slow Blues exercise
 
@@ -15,7 +23,7 @@ Build a backing track for guitar practice. Enter chords, pick a rhythm and play 
 3. Choose **A–B loop**, set bars 9 through 12 and select **Set loop**. Lock the tempo before trying another style.
 4. Choose **Markdown → Save .md** to keep the editable chart. **Export WAV** renders one pass through your selection with the current mix, without the count-in or metronome.
 
-The first visit downloads about 14 MB of samples. If playback is silent, open **Sound check** in the mixer and try **Compatibility** mode. For continuous loops, use **Continuous** mode.
+The first visit downloads about 16 MB of samples. If playback is silent, open **Sound check** in the mixer and try **Compatibility** mode. For continuous loops, use **Continuous** mode.
 
 ## Language and help
 
@@ -51,6 +59,8 @@ Play a solo on the second pass.
 
 Keep the progression in a single `## Chords` section. Bar lines separate measures. In 4/4, `| Am F |` gives each chord two beats. Use `| [Am . . F] |` to move the change to beat 4. Each dot holds the previous chord.
 
+Set `play_as: Bass` and `guitar: Auto` to start a bass chart. The arrays `volume` and `mute` use Drums, Bass, Keys, Guitar order. Three-track charts still open in Guitar mode. Markdown stores the active mix. Browser sessions keep both mixes.
+
 Both languages use the same file format. Saving preserves the original key, transposition setting, notes and custom fields. Loading reapplies the transposition.
 
 ## Your practice data
@@ -79,6 +89,7 @@ Tests cover localization, Markdown round trips, assets, WAV credits, timing, loo
 | `i18n.js`, `guide.js` | Language preference, messages and in-app guide |
 | `music.js`, `rhythms.js`, `arrange.js` | Chords, rhythms and arrangements |
 | `score.js`, `feel.js` | Beat-level changes, notes, dynamics and feel |
+| `guitar.js`, `guitar-*.js` | Strum patterns, voicings, amp processing and samples |
 | `palette.js`, `player.js` | Instruments, scheduling, mixing and WAV rendering |
 | `markdown.js` | Chart and YAML parsing and serialization |
 

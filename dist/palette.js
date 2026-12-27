@@ -31,6 +31,7 @@ function kitSample(key,mode){
  kitCache.set(id,x);return x
 }
 function voiceSample(tr,key,step,tone){
+ if(tr===3)return [wave(key),step*sounds[key][2]];
  if(!tr)return [kitSample(key,tone),(sounds[key][2]||1)*[1,1.025,.927,.967,1][tone]];
  if(!tone)return [wave(key),step];
  const midi=Number(key.slice(1))+Math.round(12*Math.log2(step)),low=tr===1;
@@ -41,21 +42,41 @@ function voiceSample(tr,key,step,tone){
  return [wave(file),sounds[file][2]*2**((midi-note)/12)]
 }
 function renderBar(st,i){
- const levels=barLevels(st),beat=SR*60/st.bpm,n=Math.round(beat*pulses(st)),acc=[0,1,2].map(()=>new Float32Array(n+SR*2.62));
- const tones=st.tones||[0,0,0],events=score(st,i);
- const loud=[1,[1,.99,1.06,1.1,1.31][tones[1]],[1,.85,1.24,1.29,.99][tones[2]]];
- for(const [track,t,key,rate,d,g] of events){
+ const levels=[...barLevels(st),1],beat=SR*60/st.bpm,n=Math.round(beat*pulses(st)),acc=instruments.map(()=>new Float32Array(n+SR*2.62));
+ const tones=instruments.map((_,k)=>instrumentTone(st,k)),events=score(st,i);
+ const loud=[1,[1,.99,1.06,1.1,1.31][tones[1]],[1,.85,1.24,1.29,.99][tones[2]],1];
+ for(const [track,t,key,rate,d,g,art] of events){
   const [sample,step]=voiceSample(track,key,rate,tones[track]);
   const start=Math.round(t*beat),y=acc[track],gain=g*levels[track]*loud[track];
   let len=Math.min(y.length-start,Math.floor((sample.length-1)/step));
   const hat=!track&&hatDrums.has(parseInt(key.slice(1)));
   if(track||hat)len=Math.min(len,Math.round(d*beat));
-  const release=Math.min(Math.floor(len/3),[hat?385:105,820,tones[2]===2?1120:3610][track]);
-  if(!track&&!hat&&step===1){
+  const release=Math.min(Math.floor(len/3),[hat?385:105,820,tones[2]===2?1120:3610,art==='open'?980:320][track]);
+  if(track===3){
+   const loss=art==='dead'?80:art==='mute'?23:0;
+   const fade=Math.exp(-loss/SR);
+   let strength=gain,low=0;
+   for(let j=0;j<len;j++){
+    const p=j*step,h=p|0,v=sample[h]+(sample[h+1]-sample[h])*(p-h);
+    low+=.24*(v-low);
+    const x=art==='dead'?v-low:art==='mute'?low:v;
+    y[start+j]+=strength*x*Math.min(1,j/32,(len-j)/release);
+    strength*=fade
+   }
+  }else if(!track&&!hat&&step===1){
    for(let j=0;j<len;j++)y[start+j]+=gain*sample[j];
   }else for(let j=0;j<len;j++){
    const p=j*step,h=p|0,v=sample[h]+(sample[h+1]-sample[h])*(p-h);
    y[start+j]+=gain*v*(j>=len-release?(len-j)/release:1)
+  }
+ }
+ finishGuitar(acc[3],tones[3],n);
+ if(st.role==='Bass'){
+  // Roll off residual low frequencies in sustained keys, including organ.
+  let low=0;
+  for(let j=0;j<n;j++){
+   low+=.032*(acc[2][j]-low);
+   acc[2][j]-=low
   }
  }
  return acc

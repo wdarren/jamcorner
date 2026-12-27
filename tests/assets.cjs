@@ -10,7 +10,17 @@ for (const [,src] of (html + get('guide.js') + get('ui.js') + get('style.css')).
 }
 const files = [...html.matchAll(/<script src="([\w.-]+\.js)/g)].map(m=>m[1]);
 const body = files.filter(n=>!['js-yaml.js','ui.js'].includes(n)).map(get).join('\n')+'\n'+get('ui.js').split('\n').filter(l=>/^const (initial|clone)=/.test(l)).join('\n');
-const test = async (doc) => {
+for (const lang of ['','.zh-TW']) {
+  const guide = get('../docs/guide'+lang+'.md');
+  for(const [,target] of guide.matchAll(/\]\((?!https?:)([^)]+)\)/g)) assert(fs.existsSync('../docs/'+target),target);
+}
+const test = async (doc, pocket) => {
+  const bass = fromMarkdown(pocket);
+  assert.equal(bass.role, 'Bass');
+  assert.equal(bass.seq[6], 'Fmaj7:.:E7');
+  assert.equal(activeLevel(bass,1),0);
+  assert(activeLevel(bass,3)>0);
+  assert.equal(instrumentTone(bass,3),4);
   const state = fromMarkdown(doc);
   assert.equal(state.seq.length,12);
   assert.equal(state.seq[8],'Am:.:F');
@@ -21,6 +31,7 @@ const test = async (doc) => {
   assert(data.includes('JamCorner Studio'));
   assert(data.includes('Glen MacArthur'));
   assert(data.includes('Google LLC'));
+  assert(data.includes('Karoryfer electric guitar'));
   console.log('PASS site assets, published example and WAV attribution');
 };
-new Function('document','assert','jsyaml','$','doc',body+'\nreturn ('+test.toString()+')(doc)')({getElementById:()=>({})},assert,require(process.cwd()+'/js-yaml.js'),()=>({}),get('../examples/slow-blues.md')).catch(e=>{console.error(e);process.exitCode=1});
+new Function('document','assert','jsyaml','$','doc','pocket',body+'\nreturn ('+test.toString()+')(doc,pocket)')({getElementById:()=>({})},assert,require(process.cwd()+'/js-yaml.js'),()=>({}),get('../examples/slow-blues.md'),get('../examples/bass-pocket.md')).catch(e=>{console.error(e);process.exitCode=1});

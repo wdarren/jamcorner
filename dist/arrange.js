@@ -21,6 +21,32 @@ const meterOf=s=>meters[s.meter]||meters['4/4'];
 const pulses=s=>meterOf(s).beats;
 const units=s=>pulses(s)*meterOf(s).div;
 const variationName=s=>variations[s.style][s.variant||0];
+// Tones 0–4 are explicit choices. Auto follows the style on keys and guitar.
+const autoTone=5;
+function defaultMix(role){
+ const bass=role==='Bass';
+ return {
+  vol:bass?[82,74,49,60]:[80,74,42,60],
+  mute:[false,bass,false,!bass],solo:-1,
+  tones:[0,0,bass?autoTone:0,autoTone]
+ }
+}
+function readMix(data,role){
+ const mix=defaultMix(role);
+ for(const i of instruments.keys()){
+  const v=data?.vol?.[i],m=data?.mute?.[i],t=data?.tones?.[i];
+  if(Number.isInteger(v)&&v>=0&&v<=100)mix.vol[i]=v;
+  if(typeof m==='boolean')mix.mute[i]=m;
+  if(Number.isInteger(t)&&t>=0&&t<toneNames[i].length)mix.tones[i]=t
+ }
+ if(Number.isInteger(data?.solo)&&data.solo>=0&&data.solo<instruments.length)mix.solo=data.solo;
+ return mix
+}
+function changeRole(s,role){
+ if(s.role===role)return;
+ const previous=readMix(s,s.role);
+ Object.assign(s,readMix(s.otherMix,role),{role,otherMix:previous})
+}
 function ensureRhythm(s){
  if(![0,1,2].includes(s.complexity))s.complexity=1;
  if(![0,1,2].includes(s.humanize))s.humanize=1;
@@ -28,7 +54,8 @@ function ensureRhythm(s){
  if(typeof s.lockBpm!=='boolean')s.lockBpm=true;
  if(!Object.prototype.hasOwnProperty.call(meters,s.meter))s.meter='4/4';
  if(!Number.isInteger(s.variant)||!variations[s.style]?.[s.variant])s.variant=0;
- s.tones=[0,1,2].map(k=>[0,1,2,3,4].includes(s.tones?.[k])?s.tones[k]:0);
+ s.role=s.role==='Bass'?'Bass':'Guitar';
+ Object.assign(s,readMix(s,s.role));
  if(![0,1,2].includes(s.power))s.power=1;
  if(![0,4,8,12].includes(s.fill))s.fill=0;
  if(![0,1,2].includes(s.movement))s.movement=0;

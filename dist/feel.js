@@ -116,5 +116,14 @@ function score(s,i){
   }
   recent.set(id,e);kept.push(e)
  }
- return kept
+ if(s.role==='Bass'){
+  for(const e of kept)if(e[0]===0){
+   const drum=kitNo(e);
+   if(drum===36)e[5]*=1.12;
+   if([37,38,40].includes(drum))e[5]*=1.09
+  }
+ }
+ // Delay individual strings after quantization so even Tight preserves the pick sweep.
+ guitarPart(s,i,kept,warp,hash);
+ return kept.sort((a,b)=>a[1]-b[1])
 }

@@ -727,3 +727,31 @@ html:lang(en) h2{letter-spacing:0}
 @media(max-width:760px){
   html:lang(en) .performance #power button:nth-child(2){flex:1.42}
 }
+
+/* The player chooses their instrument. M/S still target the backing tracks. */
+#role{display:flex;align-items:center;background:var(--bg);border:1px solid var(--edge);border-radius:12px;gap:3px;padding:3px}
+#role span{margin:0 7px 0 9px;color:var(--muted);font-size:13px;font-weight:700}
+#role button{border-radius:9px;min-height:35px;min-width:80px;padding:0 10px;gap:5px;color:var(--muted)}
+#role button[aria-pressed=true]{background:var(--main);color:#fff;box-shadow:0 2px 4px #27225222}
+#role button[data-role=Bass][aria-pressed=true]{background:#087b69}
+.channel .sel{min-width:0;max-width:150px}
+.channel .sel select{text-overflow:ellipsis}
+@media(min-width:761px){
+ .channel{padding:6px 0;gap:2px}
+ .channel .slider{height:24px}
+}
+@media(min-width:761px) and (max-width:1130px){
+ #role span{display:none}
+ nav{gap:6px}
+ nav .soft{padding-inline:9px}
+}
+@media(min-width:761px) and (max-width:975px){
+ nav .soft span{display:none}
+ nav .soft{width:40px}
+}
+@media(max-width:760px){
+ .bar{height:auto;min-height:57px;flex-wrap:wrap;padding-block:8px;row-gap:7px}
+ #role{order:3;width:100%}
+ #role button{min-height:36px;flex:1}
+ #role span{min-width:24%;text-align:center}
+}

@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('node:assert/strict');
-const files=['i18n','bank','tones','studio-kit','percussion','feel','music','rhythms','arrange','score','palette','player'];
+const files=['i18n','bank','guitar-electric','guitar-acoustic','guitar','tones','studio-kit','percussion','feel','music','rhythms','arrange','score','palette','player'];
 const app=files.map(k=>fs.readFileSync(k+'.js','utf8')).join('\n');
 const test=async()=>{
  const standard=({style='Blues',variant=0,meter='4/4',seq=['Am','F','C','G'],bpm=80,...opts}={})=>normaliseKey(ensureRhythm({style,variant,meter,seq,bpm,loop:true,count:false,click:false,vol:[80,74,42],mute:[false,false,false],solo:-1,...opts}));
