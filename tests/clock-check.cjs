@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('node:assert/strict');
-const files=['i18n','bank','tones','studio-kit','percussion','feel','music','rhythms','arrange','score','palette','player'];
+const files=['i18n','bank','guitar-electric','guitar-acoustic','guitar','tones','studio-kit','percussion','feel','music','rhythms','arrange','score','palette','player'];
 const run=()=>{
  const events=[];
  const connectable=()=>({connect(n){return n},disconnect(){},gain:{setTargetAtTime(){},cancelScheduledValues(){},setValueAtTime(){},linearRampToValueAtTime(){}},delayTime:{}});
@@ -13,12 +13,12 @@ const run=()=>{
   if(cur.timer){
    clearInterval(cur.timer);
    for(;ctx.currentTime<cur.start+period*1.01;ctx.currentTime+=.09)schedule(cur);
-   assert(events.length>=(click?4:3)*(n+1));
+   assert(events.length>=(click?5:4)*(n+1));
    for(let i=0;i<=n;i++){
-    const e=events[i*(click?4:3)];assert(Math.abs(e.t-(cur.start+Math.round(len*i*SR)/SR))<1e-9);assert.equal(e.skip,0)
+    const e=events[i*(click?5:4)];assert(Math.abs(e.t-(cur.start+Math.round(len*i*SR)/SR))<1e-9);assert.equal(e.skip,0)
    }
   }else{
-   assert.equal(events.length,click?4:3);
+   assert.equal(events.length,click?5:4);
    assert(events.every(e=>e.t===cur.start&&e.loop===true&&e.end===period&&e.l===period));
   }
   for(const cycle of [1,2,30,95]){

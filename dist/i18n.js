@@ -2,12 +2,12 @@
 
 // Stable keys. Each entry holds Traditional Chinese and English in that order.
 const messages = {
-  pageTitle: ["JamCorner 1.1 · 吉他伴奏練習室", "JamCorner 1.1 · Guitar backing tracks"],
-  summary: ["自訂和弦、小節數與速度，搭配鼓、貝斯和鋼琴伴奏練習吉他。", "Practice guitar with drums, bass and keys. Choose your chords, song length and tempo."],
-  ogTitle: ["JamCorner · 吉他伴奏練習室", "JamCorner · Guitar backing tracks"],
-  ogSummary: ["輸入和弦、設定速度，讓鼓、貝斯與鍵盤陪你練琴。支援 10 種樂風、移調、循環與 WAV 匯出。", "Enter chords and a tempo to play along with drums, bass and keys. Explore 10 styles, transpose, loop and export WAV audio."],
+  pageTitle: ["JamCorner 1.2 · 吉他與貝斯伴奏練習室", "JamCorner 1.2 · Guitar and bass backing tracks"],
+  summary: ["為吉他或貝斯自訂和弦、速度與伴奏，調整鼓、貝斯、鍵盤和節奏吉他的混音。", "Play guitar or bass with drums, keys and rhythm guitar. Choose your chords, song length and tempo."],
+  ogTitle: ["JamCorner · 吉他與貝斯伴奏練習室", "JamCorner · Guitar and bass backing tracks"],
+  ogSummary: ["輸入和弦、設定速度，讓鼓、貝斯、鍵盤與節奏吉他陪你練琴。支援 10 種樂風、移調、循環與 WAV 匯出。", "Enter chords and a tempo to play along with drums, bass, keys and rhythm guitar. Explore 10 styles, transpose, loop and export WAV audio."],
   loading: ["正在載入 JamCorner 音源…", "Loading JamCorner samples…"],
-  loadingHint: ["首次開啟需載入約 14 MB 的樂器取樣。載入完成後，點一下播放鍵即可開始練習。", "The first visit downloads about 14 MB of samples. Press Play when the instruments are ready."],
+  loadingHint: ["首次開啟需載入約 16 MB 的樂器取樣。載入完成後，點一下播放鍵即可開始練習。", "The first visit downloads about 16 MB of samples. Press Play when the instruments are ready."],
   clipHint: ["按下方的播放鍵，應該會聽到 4 秒的鼓、貝斯與鋼琴。", "Press play below to hear four seconds of drums, bass and piano."],
   testClip: ["四秒測試音樂", "Four-second sound check"],
   markdown: ["Markdown 檔案", "Markdown files"],
@@ -63,6 +63,9 @@ const messages = {
   redo: ["重做", "Redo"],
   gridHint: ["點小節可逐拍換和弦、插入或複製", "Tap a bar to edit beats, insert or copy."],
   full: ["全曲", "All bars"],
+  playAs: ["我彈的樂器", "I play"],
+  guitarRole: ["吉他模式，預設由貝斯伴奏", "Play guitar with bass backing by default"],
+  bassRole: ["貝斯模式，預設由節奏吉他伴奏", "Play bass with rhythm guitar backing by default"],
   mixer: ["混音器", "Mixer"],
   soundHint: ["測試聲音與切換播放方式", "Test audio and change playback mode"],
   sound: ["測試聲音", "Sound check"],
@@ -201,7 +204,7 @@ const messages = {
   missing: ["找不到和弦。請在 ## Chords 下方寫入 | Am | F | C | G |。", "No chords found. Add | Am | F | C | G | under ## Chords."],
   bulkHint: ["空格分隔小節。用中括號逐拍輸入，句點延續前一拍。4/4 拍例子 <b>[Am . F .] C G</b>。也可以用直線分隔小節，如 <b>| Am F | C G |</b>，兩個和弦會平分一小節，奇數拍時前段多一拍。", "Separate bars with spaces. Use brackets for individual beats and a dot to hold a chord. In 4/4, try <b>[Am . F .] C G</b>. With bar lines, <b>| Am F | C G |</b> splits each bar in two. On odd meters, the first chord gets the extra beat."],
   onLabel: ["{0} {1}", "{1} {0}"],
-  helpTitle: ["JamCorner 1.1 使用說明", "JamCorner 1.1 Guide"],
+  helpTitle: ["JamCorner 1.2 使用說明", "JamCorner 1.2 Guide"],
   list: ["，", ", "],
   allowed: ["{0}（{1}）", "{0} ({1})"],
   optionSeparator: ["、", ", "],
@@ -243,7 +246,7 @@ function stepCount(n) {
 function localizePage() {
   document.documentElement.lang = language;
   for (const el of document.querySelectorAll('[data-i18n]')) {
-    for (const binding of el.dataset.i18n.split(' ')) {
+    for (const binding of el.getAttribute('data-i18n').split(' ')) {
       const [target, key] = binding.split('=');
       if (target === 'text') {
         // Only replace the direct label. Keep icons, form controls and event handlers.

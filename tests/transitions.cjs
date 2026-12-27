@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('node:assert/strict');
-const files=['i18n','bank','tones','studio-kit','percussion','feel','music','rhythms','arrange','score','palette','player'];
+const files=['i18n','bank','guitar-electric','guitar-acoustic','guitar','tones','studio-kit','percussion','feel','music','rhythms','arrange','score','palette','player'];
 const run=()=>{
  const events=[];
  const connectable=()=>({connect(n){return n},disconnect(){},gain:{setTargetAtTime(){},cancelScheduledValues(){},setValueAtTime(){},linearRampToValueAtTime(){}},delayTime:{}});
@@ -17,6 +17,13 @@ const run=()=>{
  assert(Math.abs(index-(1%bars))<.01);assert(!pending);
  state.style='Jazz';state.bpm=100;assert(liveStart(0,false,true));const at=pending.start;
  ctx.currentTime=at+.01;promote();assert.equal(cur.settings.bpm,100);assert(Math.abs(livePos()-(2%bars))<.01);
+ const previous=cycleCache;
+ changeRole(state,'Bass');assert(liveStart(0,false,true));
+ assert.equal(cur.settings.role,'Guitar');assert.equal(pending.settings.role,'Bass');
+ assert.equal(pending.buses[1].gain.value,0);assert(pending.buses[3].gain.value>0);
+ if(previous)assert.notEqual(cycleCache,previous);
+ ctx.currentTime=pending.start+.01;promote();
+ assert.equal(cur.settings.role,'Bass');
  release();console.log('switch ok',count,bpm,bars)
  }
 

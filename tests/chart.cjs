@@ -11,7 +11,7 @@ const run=()=>{
  for(const style of Object.keys(variations))for(const [variant,v] of variations[style].entries())for(const meter of Object.keys(meters)){
  const n=meters[meter].beats;
  const home=['Am','F/A','C#maj7','G7','Am:F', ['A','Bm','C7','Bb','Em7'].slice(0,n).join(':'),['C',...Array(n-2).fill('.'),'D'].join(':')];
- Object.assign(s,{style,variant,meter,home,shift:2,seq:home.map(b=>transposeBar(b,2)),vol:[28,44,99],tones:[3,4,1],mute:[true,false,true],solo:-1,lockBpm:false,loop:true,count:true,click:true,fill:4,power:2,range:[2,3],complexity:2,humanize:0,swing:62,movement:2});
+ Object.assign(s,{style,variant,meter,home,shift:2,seq:home.map(b=>transposeBar(b,2)),vol:[28,44,99,50],tones:[3,4,1,0],mute:[true,false,true,false],solo:-1,lockBpm:false,loop:true,count:true,click:true,fill:4,power:2,range:[2,3],complexity:2,humanize:0,swing:62,movement:2});
  const text=toMarkdown(s,'Special # track: A ♯'), out=fromMarkdown(text);
  for(const k of ['seq','shift','home','bpm','style','variant','meter','range','vol','tones','mute','solo','loop','lockBpm','click','count','power','fill','movement','complexity','humanize','swing'])assert.deepEqual(out[k],s[k],k+' '+style+' '+meter);
  assert.equal(toMarkdown(out,out.pieceName),text); count++

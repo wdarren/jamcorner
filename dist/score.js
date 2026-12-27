@@ -2,7 +2,8 @@
 const toneNames=[
  ['Acoustic','Studio','Vintage','Heavy','Electronic'],
  ['Finger','Pick','Slap','Upright','Synth'],
- ['Piano','Rhodes','Organ','Pad','Clavinet']
+ ['Piano','Rhodes','Organ','Pad','Clavinet','Auto'],
+ ['Clean Electric','Crunch Electric','Distortion Electric','Acoustic Guitar','Muted Guitar','Auto']
 ];
 function canonical(xs){
  let y=xs.map(x=>!x||x==='.'||x==='-'||x==='—'?'.':parse(x)?.name);
@@ -234,7 +235,9 @@ function phrase(st,i){
 
  parts.forEach(({t:a,end:b,c},pi)=>{
   const prev=parts[pi-1]?.c||previousChord(st,i), aim=parts[pi+1]?.c||next;
-  c={...c,keys:closestKeys(c,prev)};
+  const keys=closestKeys(c,prev);
+  // Move the bottom of the keyboard above the bass player's register.
+  c={...c,keys:st.role==='Bass'?keys.map(p=>p<60?p+12:p).sort((a,b)=>a-b):keys};
   const events=fn(st,num,c,aim);
   if(!pi){
    for(const event of events){

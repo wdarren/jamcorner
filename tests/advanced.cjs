@@ -1,4 +1,4 @@
-const fs=require("fs"),assert=require('node:assert/strict'),files=['i18n','bank','tones','studio-kit','percussion','music','rhythms','arrange','score','feel','palette','player'];
+const fs=require("fs"),assert=require('node:assert/strict'),files=['i18n','bank','guitar-electric','guitar-acoustic','guitar','tones','studio-kit','percussion','music','rhythms','arrange','score','feel','palette','player'];
 const body=files.map(k=>fs.readFileSync(k+'.js','utf8')).join('\n');
 const run=()=>{
  let cases=0,variantGroups=0;

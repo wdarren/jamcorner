@@ -1,5 +1,5 @@
 'use strict';
-const SR=32000, instruments=['Drums','Bass','Keys'], defaults={Blues:80,Rock:120,Funk:100,Pop:96,Metal:155,Jazz:124,'R&B':82,Country:114,Reggae:76,Latin:105};
+const SR=32000, instruments=['Drums','Bass','Keys','Guitar'], defaults={Blues:80,Rock:120,Funk:100,Pop:96,Metal:155,Jazz:124,'R&B':82,Country:114,Reggae:76,Latin:105};
 const chords={
  '':[0,4,7],m:[0,3,7],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],sus2:[0,2,7],sus4:[0,5,7], '5':[0,7],
  '6':[0,4,7,9],m6:[0,3,7,9],add9:[0,4,7,14],dim:[0,3,6],aug:[0,4,8],m7b5:[0,3,6,10],dim7:[0,3,6,9],
@@ -87,5 +87,5 @@ function metronome(st,x,length=x.length){
   for(let k=0;k<1600&&start+k<length;k++)x[start+k]+=level*Math.sin(2*Math.PI*k*hz/SR)*Math.exp(-k/(sub?230:355))
  }
 }
-function activeLevel(st,i){return st.mute[i]||st.solo>=0&&st.solo!==i?0:st.vol[i]/[80,74,42][i]}
+function activeLevel(st,i){return st.mute[i]||st.solo>=0&&st.solo!==i?0:st.vol[i]/[80,74,42,60][i]}
 

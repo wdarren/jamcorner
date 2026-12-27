@@ -22,13 +22,13 @@ function buildBus(st){
 }
 function liveMix(){
  if(!cur)return;
- for(const run of [cur,pending])if(run)run.buses.forEach((bus,k)=>bus.gain.setTargetAtTime(activeLevel(state,k),ctx.currentTime,.008));
+ for(const run of [cur,pending])if(run&&run.settings.role===state.role)run.buses.forEach((bus,k)=>bus.gain.setTargetAtTime(activeLevel(state,k),ctx.currentTime,.008));
 }
 // All stems share one sample count, start time and hardware loop point.
 // A click lead-in is a separate one-shot and never belongs to the loop.
 function makeCycle(s,allocate){
  const bars=s.seq.length,frames=Math.round(bars*sec(s)*SR);
- const buffers=Array.from({length:s.click?4:3},()=>allocate(frames));
+ const buffers=Array.from({length:instruments.length+Number(!!s.click)},()=>allocate(frames));
  const channels=buffers.map(b=>b.getChannelData(0));
  for(let i=0;i<bars;i++){
   const at=Math.round(i*sec(s)*SR),end=Math.round((i+1)*sec(s)*SR);
@@ -41,7 +41,7 @@ function makeCycle(s,allocate){
     out[dst++]+=track[j]
    }
   });
-  if(s.click)metronome(s,channels[3].subarray(at,end))
+  if(s.click)metronome(s,channels[instruments.length].subarray(at,end))
  }
  return {buffers,frames,duration:frames/SR}
 }
@@ -57,7 +57,7 @@ function place(run,arr,time,bus,skip=0){
 }
 let cycleCache=null;
 function prepareCycle(s){
- const key=JSON.stringify([s.seq,s.base,s.style,s.variant,s.meter,s.bpm,s.tones,s.power,s.fill,s.movement,s.complexity,s.swing,s.humanize,s.click,s.loop]);
+ const key=JSON.stringify([s.seq,s.base,s.role,s.style,s.variant,s.meter,s.bpm,s.tones,s.power,s.fill,s.movement,s.complexity,s.swing,s.humanize,s.click,s.loop]);
  if(cycleCache?.key!==key){
   cycleCache=null;
   cycleCache={key,...makeCycle(s,n=>ctx.createBuffer(1,n,SR))}
@@ -155,7 +155,7 @@ function liveStart(bar,count=false,queue=false){
   cycle.buffers.forEach((buffer,k)=>{
    const src=ctx.createBufferSource();
    src.buffer=buffer;src.loop=!!s.loop;src.loopStart=0;src.loopEnd=duration;
-   followClock(run,src,k===3?run.master:run.buses[k],start,skip)
+   followClock(run,src,k===instruments.length?run.master:run.buses[k],start,skip)
   })
  }else{
   run.timer=setInterval(()=>{try{schedule(run)}catch(e){if(cur===run)fallback(e)}},85);
@@ -181,7 +181,7 @@ function* makeWav(st,withClick=false,leadIn=false,repeats=1){
   let i=((b-1)%bars+bars)%bars,tracks=renderBar(st,i),start=Math.round(i*sec(st)*SR),len=Math.round((i+1)*sec(st)*SR)-start;
   const l=new Float32Array(len+left.length),r=new Float32Array(len+left.length);
   l.set(left);r.set(right);
-  for(let k=0;k<3;k++){
+  for(let k=0;k<tracks.length;k++){
    const g=activeLevel(st,k),t=tracks[k];if(!g)continue;
    for(let j=0;j<t.length;j++){
     let f=t[j]*g;l[j]+=f;r[j]+=f;
@@ -360,7 +360,7 @@ function auditionNote(samples){
 }
 // Keep a copy of the sample credits with downloaded audio, after the PCM data.
 async function addWavCredits(wav){
- const notice='JamCorner | Groove MIDI Dataset, Google LLC (timing, velocity and arrangement adapted) https://magenta.tensorflow.org/datasets/groove https://creativecommons.org/licenses/by/4.0/ | tonejs-instruments samples, N. Brosowsky (bass and piano, trimmed and resampled) https://github.com/nbrosowsky/tonejs-instruments https://creativecommons.org/licenses/by/3.0/ | JamCorner Studio, edited AVLDrumkits-BlackPearl-2023 by Glen MacArthur https://www.bandshed.net/avldrumkits/ CC BY-SA 3.0 with music exception | Versilian Studios LLC VCSL CC0 | FluidR3 GM Frank Wen and Toby Smithe MIT';
+ const notice='JamCorner | Groove MIDI Dataset, Google LLC (timing, velocity and arrangement adapted) https://magenta.tensorflow.org/datasets/groove https://creativecommons.org/licenses/by/4.0/ | tonejs-instruments samples, N. Brosowsky (bass, piano, Karoryfer electric guitar and Iowa acoustic guitar, trimmed, resampled, tuned and processed) https://github.com/nbrosowsky/tonejs-instruments https://creativecommons.org/licenses/by/3.0/ | JamCorner Studio, edited AVLDrumkits-BlackPearl-2023 by Glen MacArthur https://www.bandshed.net/avldrumkits/ CC BY-SA 3.0 with music exception | Versilian Studios LLC VCSL CC0 | FluidR3 GM Frank Wen and Toby Smithe MIT';
  const encoded=new TextEncoder().encode(notice+'\0'),len=encoded.length,extra=20+len+(len%2);
  const head=await wav.slice(0,8).arrayBuffer(),data=new Uint8Array(extra),view=new DataView(data.buffer);
  data.set([76,73,83,84]);view.setUint32(4,extra-8,true);

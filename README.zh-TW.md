@@ -2,11 +2,19 @@
 
 <p align="center"><img src="dist/brand/jamcorner.svg" width="90" height="90" alt="JamCorner"></p>
 
-# JamCorner 1.1
+# JamCorner 1.2
 
-在瀏覽器輸入和弦、選擇樂風與速度，讓鼓、貝斯和鍵盤陪你練習。支援手機、平板和桌面瀏覽器。免安裝、免登入，播放和混音都在裝置上完成。
+選擇自己彈吉他或貝斯，輸入和弦、樂風與速度，用四軌混音器調整鼓、貝斯、鍵盤與節奏吉他。支援手機、平板和桌面瀏覽器。免安裝、免登入，播放和混音都在裝置上完成。
 
 **[開啟練習室](https://jamcorner.logicresonance.com/)** · [下載或檢視範例](examples/slow-blues.md) · [版本紀錄](CHANGELOG.md) · [音源署名](dist/credits.txt)
+
+[使用說明](docs/guide.zh-TW.md) · [Bass Pocket 範例譜](examples/bass-pocket.md)
+
+## 選擇自己彈的樂器
+
+選 **Bass**，樂團會把貝斯聲部留給你。大鼓和小鼓的重音更清楚，鍵盤移到較高音域，節奏吉他加入伴奏。可從 Funk → Pocket、96 BPM 開始。想參考原本的貝斯走位，按混音器 Bass 軌的 **M** 解除靜音。
+
+選 **Guitar**，預設由鼓、貝斯和鍵盤伴奏。練 Solo 時可開啟 Guitar 軌。Auto 會依節奏搭配音色，也能手動選 Clean Electric、Crunch Electric、Distortion Electric、Acoustic Guitar 或 Muted Guitar。兩種模式各自記住混音，共用和弦、速度、移調與循環範圍。
 
 ## 切換語言
 
@@ -19,7 +27,7 @@
 3. 用 A–B 選取第 9 到 12 小節，單獨練這段。切換樂風時，鎖頭會保留目前速度。
 4. 使用「另存 .md」下載練習檔，或按「匯出 WAV」取得音檔。
 
-初次開啟需要下載約 14 MB 的樂器取樣。若播放無聲，可在「測試聲音」檢查音訊輸出並試用相容播放。練習循環建議使用連續播放。
+初次開啟需要下載約 16 MB 的樂器取樣。若播放無聲，可在「測試聲音」檢查音訊輸出並試用相容播放。練習循環建議使用連續播放。
 
 ## 伴奏選項
 
@@ -55,6 +63,8 @@ bpm: 80
 
 「我的練習」與最近開啟的內容（含匯入的筆記）保存在該網址的瀏覽器本機儲存區。應用程式不會把和弦、筆記或產生的 WAV 上傳到伺服器。換網址、換裝置或清除瀏覽資料前，請先另存 Markdown，到新環境再開啟。使用共用電腦時，請留意這些本機資料。
 
+Markdown 可用 `play_as: Bass` 與 `guitar: Auto` 指定貝斯模式和自動吉他音色。`volume`、`mute` 的順序為 Drums、Bass、Keys、Guitar。舊三軌譜仍可用 Guitar 模式開啟。另存 Markdown 會保存使用中的混音，瀏覽器的「我的練習」則會保存兩種混音。
+
 ## 開發與測試
 
 `dist/` 包含全部靜態原始碼、圖示與音源，無需安裝套件或建置。從儲存庫根目錄啟動本機預覽，再開啟 [localhost](http://localhost:8080/)。
@@ -76,6 +86,7 @@ node tests/run.cjs
 | `dist/index.html`、`dist/style.css`、`dist/ui.js` | 操作介面、練習紀錄與匯入匯出 |
 | `dist/music.js`、`dist/rhythms.js`、`dist/arrange.js` | 和弦、節奏、各樂風的編曲 |
 | `dist/score.js`、`dist/feel.js` | 逐拍和弦、音符、力度與律動 |
+| `dist/guitar.js`、`dist/guitar-*.js` | 刷弦、和弦配置、音箱處理與取樣 |
 | `dist/palette.js`、`dist/player.js` | 音色、排程、混音與 WAV |
 | `dist/i18n.js`、`dist/guide.js` | 雙語文字、語言偏好及站內使用說明 |
 | `dist/markdown.js` | 和弦譜與 YAML 設定的讀寫 |

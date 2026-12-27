@@ -1,4 +1,4 @@
-JamCorner 1.1 · Music & sample credits
+JamCorner 1.2 · Music & sample credits
 
 Groove MIDI Dataset © Google LLC (CC BY 4.0)
 https://magenta.tensorflow.org/datasets/groove
@@ -14,6 +14,13 @@ https://github.com/nbrosowsky/tonejs-instruments
 https://creativecommons.org/licenses/by/3.0/
 Selected bass-electric and piano recordings, from Karoryfer and VSO2
 respectively. Trimmed, resampled, pitch-shifted, balanced and mixed.
+Guitar sources in the same collection (CC BY 3.0, link above)
+https://github.com/nbrosowsky/tonejs-instruments/tree/master/samples/guitar-electric
+https://github.com/nbrosowsky/tonejs-instruments/tree/master/samples/guitar-acoustic
+Electric guitar by Karoryfer and acoustic guitar from the University of Iowa.
+C3, Ds3, Fs3, A3, C4, Ds4, Fs4, A4 and C5 were cropped, filtered, tuned,
+level-matched and converted to 24 kHz mono. JamCorner adds strumming,
+muting, amplifier processing and mixing at playback and WAV export.
 
 JamCorner Studio · selected, modified AVLDrumkits-BlackPearl-2023 samples
 by Glen MacArthur. The adapted library uses CC BY-SA 3.0, with the

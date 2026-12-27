@@ -2,7 +2,7 @@
 // Chords in the file are always at concert pitch before applying transpose.
 // The original document is retained locally. Only owned settings and chart rows change.
 const maxChartBytes=512*1024;
-const chartFields=['title','bpm','meter','style','variation','transpose','drums','bass','keys','volume','mute','solo','fill','movement','intensity','groove','humanize','swing','bpm_lock','loop','count_in','click','range'];
+const chartFields=['title','bpm','meter','style','variation','transpose','play_as','drums','bass','keys','guitar','volume','mute','solo','fill','movement','intensity','groove','humanize','swing','bpm_lock','loop','count_in','click','range'];
 const flowNames=['Style','Root','Walking'],powerNames=['Soft','Standard','Strong'];
 const yamlOptions={maxDepth:24,maxAliases:0};
 function readHeader(text){
@@ -74,7 +74,9 @@ function fromMarkdown(text,filename=''){
  s.meter=Object.keys(meters)[option('meter',Object.keys(meters),2)];
  s.bpm=num('bpm',m.bpm??defaults[s.style],40,220);
  s.shift=num('transpose',m.transpose??0,-11,11);
- s.tones=['drums','bass','keys'].map((k,i)=>option(k,toneNames[i],0));
+ s.role=['Guitar','Bass'][option('play_as',['Guitar','Bass'],0)];
+ Object.assign(s,defaultMix(s.role));
+ s.tones=['drums','bass','keys','guitar'].map((k,i)=>option(k,toneNames[i],s.tones[i]));
  s.fill=[0,4,8,12][option('fill',[0,4,8,12],0)];
  s.power=option('intensity',powerNames,1);
  s.movement=option('movement',flowNames,0);
@@ -83,8 +85,8 @@ function fromMarkdown(text,filename=''){
  s.swing=m.swing==null||/^auto$/i.test(String(m.swing))?null:num('swing',m.swing,50,75);
  for(const [k,f] of [['bpm_lock','lockBpm'],['loop','loop'],['count_in','count'],['click','click']])if(m[k]!=null)s[f]=flag(k,m[k]);
  for(const [k,f] of [['volume','vol'],['mute','mute']])if(m[k]!=null){
-  if(!Array.isArray(m[k])||m[k].length!==3)fail(k);
-  s[f]=m[k].map(v=>k==='volume'?num(k,v,0,100):flag(k,v))
+  if(!Array.isArray(m[k])||![3,4].includes(m[k].length))fail(k);
+  m[k].forEach((v,i)=>s[f][i]=k==='volume'?num(k,v,0,100):flag(k,v))
  }
  s.solo=option('solo',['Off',...instruments],0)-1;
  const N=pulses(s),seq=[];
@@ -120,7 +122,7 @@ function fromMarkdown(text,filename=''){
  return s
 }
 function headerValues(s,title){
- return {title,bpm:s.bpm,meter:s.meter,style:s.style,variation:variationName(s),transpose:s.shift,
+ return {title,play_as:s.role,guitar:toneNames[3][s.tones[3]],bpm:s.bpm,meter:s.meter,style:s.style,variation:variationName(s),transpose:s.shift,
   drums:toneNames[0][s.tones[0]],bass:toneNames[1][s.tones[1]],keys:toneNames[2][s.tones[2]],
   volume:s.vol,mute:s.mute,solo:instruments[s.solo]||'Off',fill:s.fill,movement:flowNames[s.movement],
   intensity:powerNames[s.power],groove:complexities[s.complexity],humanize:humanModes[s.humanize],
