@@ -94,3 +94,4 @@ The project has no separate open-source license for its original code or brandin
 - [Manrope](dist/OFL.txt) and [js-yaml](dist/js-yaml-LICENSE.txt)
 
 WAV files include credits that may be lost in conversion. Download the credits under **Help → Samples and licenses** and include the relevant attribution when sharing audio.
+<!-- Cloudflare deployment check after reconnecting GitHub. -->
