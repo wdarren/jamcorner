@@ -2,7 +2,8 @@
 // Chords in the file are always at concert pitch before applying transpose.
 // The original document is retained locally. Only owned settings and chart rows change.
 const maxChartBytes=512*1024;
-const chartFields=['title','bpm','meter','style','variation','transpose','play_as','drums','bass','keys','guitar','volume','mute','solo','fill','movement','intensity','groove','humanize','swing','bpm_lock','loop','count_in','click','range'];
+const chartFields=['title','bpm','meter','style','variation','transpose','play_as','drums','bass','keys','guitar','volume','mute','solo','fill','movement','intensity','groove','humanize','swing','bpm_lock','loop','count_in','click','range','jam_variation','jam_pocket','jam_room'];
+const pocketNames=['On beat','Push','Lay back'],roomNames=['Dry','Studio','Club'];
 const flowNames=['Style','Root','Walking'],powerNames=['Soft','Standard','Strong'];
 const yamlOptions={maxDepth:24,maxAliases:0};
 function readHeader(text){
@@ -82,6 +83,9 @@ function fromMarkdown(text,filename=''){
  s.movement=option('movement',flowNames,0);
  s.complexity=option('groove',complexities,1);
  s.humanize=option('humanize',humanModes,1);
+ s.evolve=m.jam_variation==null?false:flag('jam_variation',m.jam_variation);
+ s.pocket=option('jam_pocket',pocketNames,0);
+ s.space=option('jam_room',roomNames,1);
  s.swing=m.swing==null||/^auto$/i.test(String(m.swing))?null:num('swing',m.swing,50,75);
  for(const [k,f] of [['bpm_lock','lockBpm'],['loop','loop'],['count_in','count'],['click','click']])if(m[k]!=null)s[f]=flag(k,m[k]);
  for(const [k,f] of [['volume','vol'],['mute','mute']])if(m[k]!=null){
@@ -126,7 +130,8 @@ function headerValues(s,title){
   drums:toneNames[0][s.tones[0]],bass:toneNames[1][s.tones[1]],keys:toneNames[2][s.tones[2]],
   volume:s.vol,mute:s.mute,solo:instruments[s.solo]||'Off',fill:s.fill,movement:flowNames[s.movement],
   intensity:powerNames[s.power],groove:complexities[s.complexity],humanize:humanModes[s.humanize],
-  swing:s.swing??'auto',bpm_lock:s.lockBpm,loop:s.loop,count_in:s.count,click:s.click,range:s.range}
+  swing:s.swing??'auto',bpm_lock:s.lockBpm,loop:s.loop,count_in:s.count,click:s.click,range:s.range,
+  jam_variation:s.evolve===true,jam_pocket:pocketNames[s.pocket??0],jam_room:roomNames[s.space??1]}
 }
 function writeHeader(front,meta,settings){
  // Replace only known top-level properties. The original spelling, comments and

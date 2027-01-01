@@ -1,4 +1,4 @@
-# JamCorner 1.2 user guide
+# JamCorner 1.5 user guide
 
 [繁體中文](guide.zh-TW.md) · [Open JamCorner](https://jamcorner.logicresonance.com/) · [README](../README.md)
 
@@ -24,6 +24,22 @@ The top buttons select what you play. The mixer controls what you hear. Changing
 | Muted Guitar | Funk → Pocket | Short sixteenth-note accents and dead strokes |
 
 Try **Reggae → One Drop** for offbeat chords or **Latin → Samba** for syncopated strums. **Simple** leaves more space, **Rich** adds pickups. **Tight** keeps the beat on the grid while each stroke still sweeps across the strings. Use **Swing → Auto** to restore the rhythm’s original subdivision.
+
+## Keep a groove steady or let it change
+
+Open [Funk Pocket](../examples/funk-pocket.md) and expand **Band settings** below Swing. Start by isolating Drums. The hi-hat rotates through three existing recordings while keeping its subdivision. Unmute the band and try each setting separately.
+
+| Control | What to listen for | Markdown setting |
+| --- | --- | --- |
+| Loops | **Fixed** repeats the same performance. **Vary** changes accents, hat openings, note lengths and soft snare answers. Enable a fill every 4, 8 or 12 bars to hear the drummer turn the phrase around. | `jam_variation: false` or `true` |
+| Timing | **On beat** adds no offset. **Push** moves bass, guitar and keys slightly ahead. **Lay back** places them behind. Neither moves the drums or click. | `jam_pocket: On beat`, `Push` or `Lay back` |
+| Room | **Dry** removes room reflections. **Studio** adds a short tail. **Club** adds more space. The bass stays dry and centred. | `jam_room: Dry`, `Studio` or `Club` |
+
+For a steady exercise use Fixed, On beat and Tight. To hear slides and hammer-ons set Bass movement to follow the style and choose Standard or Rich. Rich can add short muted pickups in syncopated styles. Try a seventh chord in Jazz or R&B for rootless keys, or a sustained Pop chord for a piano roll. Guitar cabinet responses and bass articulations are modelled using the bundled recordings.
+
+Continuous playback cycles through four takes with Vary enabled. Compatibility prepares four takes for selections up to 60 seconds and two for longer ones. **Export WAV** always saves the first pass. The new settings are shared by both playing modes and saved in the chart. The older `variation` field still names the rhythm, such as Pocket.
+
+If loading fails, reconnect and press Play again. The first play or export fetches the guitar for the current mix, including a muted guitar, so you can unmute it immediately. Other tones and percussion load only when the arrangement calls for them.
 
 ## Edit, loop and save
 

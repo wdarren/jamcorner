@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="為吉他或貝斯自訂和弦、速度與伴奏，調整鼓、貝斯、鍵盤和節奏吉他的混音。" data-i18n="content=summary"><meta name="apple-mobile-web-app-title" content="JamCorner">
 <meta name="theme-color" content="#f6f7fc">
-<title data-i18n="text=pageTitle">JamCorner 1.2 · 吉他與貝斯伴奏練習室</title>
+<title data-i18n="text=pageTitle">JamCorner 1.5 · 吉他與貝斯伴奏練習室</title>
 <link rel="icon" href="brand/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="brand/jamcorner.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png" sizes="180x180">
@@ -13,13 +13,13 @@
 <meta property="og:site_name" content="JamCorner">
 <meta property="og:title" content="JamCorner · 吉他與貝斯伴奏練習室" data-i18n="content=ogTitle">
 <meta property="og:description" content="輸入和弦、設定速度，讓鼓、貝斯、鍵盤與節奏吉他陪你練琴。支援 10 種樂風、移調、循環與 WAV 匯出。" data-i18n="content=ogSummary">
-<link rel="stylesheet" href="style.css?v=jc1.2"><link rel="preload" href="bank.js?v=jc1.2" as="script"><link rel="preload" href="tones.js?v=jc1.2" as="script">
+<link rel="stylesheet" href="style.css?v=jc1.5"><link rel="preload" href="bank.js?v=jc1.5" as="script"><link rel="preload" href="studio-kit.js?v=jc1.5" as="script">
 </head>
 <body>
 <section id="startup" class="wrap"><b data-i18n="text=loading">正在載入 JamCorner 音源…</b>
-<p data-i18n="text=loadingHint">首次開啟需載入約 16 MB 的樂器取樣。載入完成後，點一下播放鍵即可開始練習。</p>
+<p data-i18n="text=loadingHint">先載入基本音源。播放或匯出時會依照選擇載入其他音色。</p>
 <div id="clipbox"><p data-i18n="text=clipHint">按下方的播放鍵，應該會聽到 4 秒的鼓、貝斯與鋼琴。</p>
-<audio id="testclip" preload="none" controls playsinline aria-label="四秒測試音樂" src="sample.mp3?v=jc1.2" data-i18n="aria-label=testClip"></audio></div>
+<audio id="testclip" preload="none" controls playsinline aria-label="四秒測試音樂" src="sample.mp3?v=jc1.5" data-i18n="aria-label=testClip"></audio></div>
 </section>
 <audio id="nativeTrack" playsinline preload="auto"></audio><audio id="previewNote" playsinline preload="auto"></audio>
 <header><div class="wrap bar">
@@ -64,6 +64,15 @@
  <div class="choice"><span>Humanize</span><div class="switchset" id="humanize" role="group" aria-label="Humanize"><button title="對齊節拍" data-i18n="title=tightHint">Tight</button><button title="自然的時差和力度" data-i18n="title=naturalHint">Natural</button><button title="更明顯的時差和力度" data-i18n="title=looseHint">Loose</button></div></div>
  <div class="choice swing"><label for="swing">Swing</label><button id="autoSwing" aria-label="自動 Swing" title="還原樂風原本的律動" data-i18n="aria-label=autoSwing title=restoreSwing text=auto">自動</button><input type="range" class="slider" id="swing" min="50" max="75" step="1" aria-label="Swing 比例" data-i18n="aria-label=swing"><output for="swing" id="swingValue">50%</output></div>
 </section>
+<details id="bandSettings">
+ <summary><span data-i18n="text=bandLabel">樂團演奏</span><span id="bandSummary"></span></summary>
+ <div class="bandOptions">
+  <div><span id="evolveCaption" data-i18n="text=loopFeel">循環</span><div class="switchset" id="evolve" role="group" aria-labelledby="evolveCaption"><button type="button" data-i18n="text=steady">固定</button><button type="button" data-i18n="text=evolving">變奏</button></div></div>
+  <div><span id="pocketCaption" data-i18n="text=pocketLabel">拍點</span><div class="switchset" id="pocket" role="group" aria-labelledby="pocketCaption"><button type="button" data-i18n="text=centerBeat">正拍</button><button type="button" data-i18n="text=aheadBeat">搶拍</button><button type="button" data-i18n="text=behindBeat">落拍</button></div></div>
+  <div><span id="spaceCaption" data-i18n="text=spaceLabel">空間</span><div class="switchset" id="space" role="group" aria-labelledby="spaceCaption"><button type="button" data-i18n="text=dryRoom">乾音</button><button type="button" data-i18n="text=studioRoom">錄音室</button><button type="button" data-i18n="text=clubRoom">小舞台</button></div></div>
+ </div>
+ <p data-i18n="text=bandTip">變奏會改變重音和鈸聲。搶拍與落拍只調整貝斯、鍵盤和吉他的進拍，鼓和節拍器維持原拍點。</p>
+</details>
 </section>
 <div class="columns">
 <section class="panel sheet">
@@ -104,24 +113,20 @@
 </main>
 <dialog id="popup" aria-labelledby="dlgtitle"><div class="row"><h2 id="dlgtitle"></h2><button id="close" class="plain" aria-label="關閉視窗" data-i18n="aria-label=close"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
 <div id="notice" role="status"></div>
-<script src="i18n.js?v=jc1.2"></script>
+<script src="i18n.js?v=jc1.5"></script>
 <script>localizePage()</script>
-<script src="guide.js?v=jc1.2"></script>
-<script src="bank.js?v=jc1.2"></script>
-<script src="tones.js?v=jc1.2"></script>
-<script src="studio-kit.js?v=jc1.2"></script>
-<script src="percussion.js?v=jc1.2"></script>
-<script src="guitar-electric.js?v=jc1.2"></script>
-<script src="guitar-acoustic.js?v=jc1.2"></script>
-<script src="guitar.js?v=jc1.2"></script>
-<script src="rhythms.js?v=jc1.2"></script>
-<script src="music.js?v=jc1.2"></script>
-<script src="arrange.js?v=jc1.2"></script>
-<script src="score.js?v=jc1.2"></script>
-<script src="feel.js?v=jc1.2"></script>
-<script src="palette.js?v=jc1.2"></script>
-<script src="player.js?v=jc1.2"></script>
-<script src="js-yaml.js?v=jc1.2"></script>
-<script src="markdown.js?v=jc1.2"></script>
-<script src="ui.js?v=jc1.2"></script>
+<script src="guide.js?v=jc1.5"></script>
+<script src="bank.js?v=jc1.5"></script>
+<script src="studio-kit.js?v=jc1.5"></script>
+<script src="guitar.js?v=jc1.5"></script>
+<script src="rhythms.js?v=jc1.5"></script>
+<script src="music.js?v=jc1.5"></script>
+<script src="arrange.js?v=jc1.5"></script>
+<script src="score.js?v=jc1.5"></script>
+<script src="feel.js?v=jc1.5"></script>
+<script src="palette.js?v=jc1.5"></script>
+<script src="player.js?v=jc1.5"></script>
+<script src="js-yaml.js?v=jc1.5"></script>
+<script src="markdown.js?v=jc1.5"></script>
+<script src="ui.js?v=jc1.5"></script>
 </body></html>

@@ -19,14 +19,33 @@ function parse(raw){
  let keys=steps.filter(k=>steps.length<=4||k!==7).map(k=>55+(pc(root)+k+5)%12).sort((a,b)=>a-b);
  return {root,q,slash,r,low,keys,steps,name:root+q+(slash?'/'+slash:'')};
 }
-const rawBank={};
-function wave(key){
- if(!rawBank[key]){
-  const [gain,encoded]=sounds[key],s=atob(encoded),f=new Float32Array(s.length>>1);
-  for(let i=0;i<f.length;i++)f[i]=((s.charCodeAt(i*2)|s.charCodeAt(i*2+1)<<8)<<16>>16)*gain;
-  rawBank[key]=f;
+// Bounded least-recently-used caches for decoded and processed mono PCM.
+function sampleCache(limit){
+ const map=new Map();
+ let bytes=0;
+ return {
+  get bytes(){return bytes},
+  get(key){
+   const item=map.get(key);
+   if(item){map.delete(key);map.set(key,item)}
+   return item
+  },
+  set(key,value){
+   if(map.has(key)){bytes-=map.get(key).byteLength;map.delete(key)}
+   map.set(key,value);bytes+=value.byteLength;
+   while(bytes>limit&&map.size){
+    const oldest=map.keys().next().value;
+    bytes-=map.get(oldest).byteLength;map.delete(oldest)
+   }
+  }
  }
- return rawBank[key]
+}
+const rawBank=sampleCache(12*1024*1024);
+function wave(key){
+ const saved=rawBank.get(key);if(saved)return saved;
+ const [gain,encoded]=sounds[key],s=atob(encoded),f=new Float32Array(s.length>>1);
+ for(let i=0;i<f.length;i++)f[i]=((s.charCodeAt(i*2)|s.charCodeAt(i*2+1)<<8)<<16>>16)*gain;
+ rawBank.set(key,f);return f
 }
 const drumMix={60:.57,61:.6,70:.29,75:.38,56:.38,39:.53,57:.58,36:1.15,38:.9,40:.78,37:.53,51:.20,53:.20,44:.22,42:.26,46:.16,26:.19,48:.74,45:.8,43:.8,55:.24};
 grooves.Metal=[];

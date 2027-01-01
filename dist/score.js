@@ -294,7 +294,8 @@ function phrase(st,i){
  }
  if(fill){
   const steps=meterOf(st).div===3||st.style==='Blues'?3:st.complexity===0?2:4;
-  const line=[[38,48,45,43],[40,38,48,45],[48,45,38,43]][(Math.floor((i+1)/st.fill)-1)%3];
+  const ending=(i+1)/st.fill-1+[4,8,12].indexOf(st.fill)+(st.evolve?st.take||0:0);
+  const line=[[38,48,45,43],[40,38,48,45],[48,45,38,43]][ending%3];
   for(let j=0;j<steps;j++)strike(N-1+j/steps,line[j===steps-1?3:j],j===steps-1?102:74+6*j);
  }
  if(st.fill&&i>0&&i%st.fill===0)strike(0,55,79);

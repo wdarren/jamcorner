@@ -2,13 +2,19 @@
 
 <p align="center"><img src="dist/brand/jamcorner.svg" width="90" height="90" alt="JamCorner"></p>
 
-# JamCorner 1.2
+# JamCorner 1.5
 
 選擇自己彈吉他或貝斯，輸入和弦、樂風與速度，用四軌混音器調整鼓、貝斯、鍵盤與節奏吉他。支援手機、平板和桌面瀏覽器。免安裝、免登入，播放和混音都在裝置上完成。
 
 **[開啟練習室](https://jamcorner.logicresonance.com/)** · [下載或檢視範例](examples/slow-blues.md) · [版本紀錄](CHANGELOG.md) · [音源署名](dist/credits.txt)
 
 [使用說明](docs/guide.zh-TW.md) · [Bass Pocket 範例譜](examples/bass-pocket.md)
+
+## 試聽 1.5 的伴奏
+
+從「Markdown → 開啟 .md」載入 [Funk Pocket 四小節範例](examples/funk-pocket.md)。速度是 96 BPM，和弦依序為 Am7、D9、Fmaj7 轉 E7、Am7。先獨奏貝斯，聽進入 Fmaj7 前的導音，再一起聽吉他與鍵盤。吉他會依標準調弦選把位，鍵盤會適時把根音留給貝斯。
+
+展開 Swing 下方的「樂團演奏」。選「固定」反覆練同一段，或選「變奏」輪換重音與句尾。試試「搶拍」或「落拍」，感受貝斯、鍵盤及吉他和鼓的相對位置。戴耳機可比較乾音、錄音室及小舞台。舊譜預設使用固定、正拍及錄音室。
 
 ## 選擇自己彈的樂器
 
@@ -27,7 +33,7 @@
 3. 用 A–B 選取第 9 到 12 小節，單獨練這段。切換樂風時，鎖頭會保留目前速度。
 4. 使用「另存 .md」下載練習檔，或按「匯出 WAV」取得音檔。
 
-初次開啟需要下載約 16 MB 的樂器取樣。若播放無聲，可在「測試聲音」檢查音訊輸出並試用相容播放。練習循環建議使用連續播放。
+首次開啟的基本音源約 7.2 MB（傳輸壓縮前）。吉他、其他樂器音色和手打擊樂依編曲載入，第一次使用新音色時請保持網路連線。若播放無聲，可在「測試聲音」檢查音訊輸出並試用相容播放。練習循環建議使用連續播放。
 
 ## 伴奏選項
 
@@ -80,6 +86,8 @@ node tests/run.cjs
 ```
 
 測試涵蓋 Markdown 讀寫、範例譜、音源與署名、節拍一致性、循環接點、播放中換樂風及移調。測試中的播放時鐘使用模擬物件，實機音訊仍需要瀏覽器驗證。
+
+另有 [瀏覽器測試](tests/browser.cjs)。安裝 Playwright 和對應的瀏覽器後，可執行 `node tests/browser.cjs` 或 `BROWSER=webkit node tests/browser.cjs`。自訂執行檔時設定 `BROWSER_PATH`。測試會暫時開啟本機伺服器，檢查語言、觸控版面、音源載入、播放及 WAV 下載。
 
 | 檔案 | 內容 |
 | --- | --- |

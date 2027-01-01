@@ -2,6 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const read=file=>fs.readFileSync(file,'utf8');
 const files=Array.from(read('index.html').matchAll(/<script src="([\w.-]+\.js)/g),m=>m[1]);
+files.push('tones.js','percussion.js','guitar-electric.js','guitar-acoustic.js');
 const source=files.filter(f=>!['ui.js','js-yaml.js'].includes(f)).map(read).join('\n')+'\n'+
  read('ui.js').split('\n').filter(l=>/^const (initial|clone)=/.test(l)).join('\n');
 async function check(){

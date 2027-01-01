@@ -2,13 +2,19 @@
 
 <p align="center"><img src="dist/brand/jamcorner.svg" width="90" height="90" alt="JamCorner"></p>
 
-# JamCorner 1.2
+# JamCorner 1.5
 
 Choose guitar or bass, enter chords and play with a backing band. The four-track mixer controls drums, bass, keys and rhythm guitar. JamCorner runs in your browser on desktop, tablet and phone. No account or installation required.
 
 **[Open JamCorner](https://jamcorner.logicresonance.com/)** · [Example chart](examples/slow-blues.md) · [Changelog](CHANGELOG.md) · [Sample credits](dist/credits.txt)
 
 [User guide](docs/guide.md) · [Bass Pocket example](examples/bass-pocket.md)
+
+## Hear the changes in 1.5
+
+Open the [four-bar Funk Pocket chart](examples/funk-pocket.md) via **Markdown → Open .md**. The band plays Am7, D9, Fmaj7–E7 and Am7 at 96 BPM. Solo the bass to hear its approach to Fmaj7, then listen to the guitar and keys together. The new voicings use standard guitar tuning and leave room for the bass.
+
+Expand **Band settings** below Swing. Choose **Fixed** to repeat a take or **Vary** to cycle through accents and phrase endings. **Push** and **Lay back** change where the bass, keys and guitar sit against the drums. Try **Dry**, **Studio** and **Club** with headphones. Older charts start on Fixed, On beat and Studio.
 
 ## Play bass or guitar
 
@@ -23,7 +29,7 @@ Select **Guitar** for the original trio. Unmute **Guitar** to add rhythm guitar 
 3. Choose **A–B loop**, set bars 9 through 12 and select **Set loop**. Lock the tempo before trying another style.
 4. Choose **Markdown → Save .md** to keep the editable chart. **Export WAV** renders one pass through your selection with the current mix, without the count-in or metronome.
 
-The first visit downloads about 16 MB of samples. If playback is silent, open **Sound check** in the mixer and try **Compatibility** mode. For continuous loops, use **Continuous** mode.
+The initial sample scripts total about 7.2 MB before compression. JamCorner fetches the selected guitar, extra tones and hand percussion as needed. Keep the connection available the first time you use a new sound. If playback is silent, open **Sound check** in the mixer and try **Compatibility** mode. For continuous loops, use **Continuous** mode.
 
 ## Language and help
 
@@ -82,6 +88,8 @@ node tests/run.cjs
 ```
 
 Tests cover localization, Markdown round trips, assets, WAV credits, timing, loops, style changes and transposition. The clock tests use simulated audio. Check sound on your target device too.
+
+The optional [browser checks](tests/browser.cjs) use Playwright with Chromium or WebKit. With Playwright and its browsers installed, run `node tests/browser.cjs` or `BROWSER=webkit node tests/browser.cjs`. Set `BROWSER_PATH` for a custom executable. These checks use a temporary loopback server and cover language, touch layouts, deferred samples, playback and WAV download.
 
 | File in `dist/` | Purpose |
 |---|---|

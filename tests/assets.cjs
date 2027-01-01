@@ -9,12 +9,17 @@ for (const [,src] of (html + get('guide.js') + get('ui.js') + get('style.css')).
   assert(fs.statSync(src).size > 0,src);
 }
 const files = [...html.matchAll(/<script src="([\w.-]+\.js)/g)].map(m=>m[1]);
+files.push('tones.js','percussion.js','guitar-electric.js','guitar-acoustic.js');
 const body = files.filter(n=>!['js-yaml.js','ui.js'].includes(n)).map(get).join('\n')+'\n'+get('ui.js').split('\n').filter(l=>/^const (initial|clone)=/.test(l)).join('\n');
 for (const lang of ['','.zh-TW']) {
   const guide = get('../docs/guide'+lang+'.md');
   for(const [,target] of guide.matchAll(/\]\((?!https?:)([^)]+)\)/g)) assert(fs.existsSync('../docs/'+target),target);
 }
-const test = async (doc, pocket) => {
+const test = async (doc, pocket, funk) => {
+  const take=fromMarkdown(funk);
+  assert.deepEqual(take.seq,['Am7','D9','Fmaj7:.:E7','Am7']);
+  assert(take.evolve&&take.space===1&&take.pocket===0);
+
   const bass = fromMarkdown(pocket);
   assert.equal(bass.role, 'Bass');
   assert.equal(bass.seq[6], 'Fmaj7:.:E7');
@@ -34,4 +39,4 @@ const test = async (doc, pocket) => {
   assert(data.includes('Karoryfer electric guitar'));
   console.log('PASS site assets, published example and WAV attribution');
 };
-new Function('document','assert','jsyaml','$','doc','pocket',body+'\nreturn ('+test.toString()+')(doc,pocket)')({getElementById:()=>({})},assert,require(process.cwd()+'/js-yaml.js'),()=>({}),get('../examples/slow-blues.md'),get('../examples/bass-pocket.md')).catch(e=>{console.error(e);process.exitCode=1});
+new Function('document','assert','jsyaml','$','doc','pocket','funk',body+'\nreturn ('+test.toString()+')(doc,pocket,funk)')({getElementById:()=>({})},assert,require(process.cwd()+'/js-yaml.js'),()=>({}),get('../examples/slow-blues.md'),get('../examples/bass-pocket.md'),get('../examples/funk-pocket.md')).catch(e=>{console.error(e);process.exitCode=1});

@@ -9,4 +9,4 @@ function run(...args) {
   if (result.status !== 0) process.exit(result.status || 1);
 }
 for (const name of fs.readdirSync(dist).filter(file => file.endsWith('.js'))) run('--check', name);
-for (const name of ['i18n','chart','assets','backing','transitions','clock-check','advanced','performance']) run(path.join(__dirname, name+'.cjs'));
+for (const name of ['i18n','chart','assets','backing','band','transitions','clock-check','advanced','performance']) run(path.join(__dirname, name+'.cjs'));

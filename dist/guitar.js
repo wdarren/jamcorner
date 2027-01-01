@@ -47,23 +47,82 @@ const strums={
         'D..m ..U. D.u. ..u.','..u. .d.. ..U. d..u']
 };
 
-function guitarVoicing(s,c,prev){
- if(s.style==='Metal'||s.style==='Rock'&&variationName(s)!=='Rock Ballad'){
-  const root=48+pc(c.root),fifth=c.steps.find(x=>x>=6&&x<=8);
-  return [root,root+(fifth??c.steps[1]),root+12]
+// Low E to high E. Each choice records the string as well as the fret.
+// Keep real grips in a small cache, then choose the nearest useful position.
+const tuning=[40,45,50,55,59,64],grips=new Map();
+// A barre can span a higher fret, but not an open string or a lower fret.
+function fingersNeeded(strings){
+ let count=0;
+ for(let i=0;i<strings.length;i++){
+  const fret=strings[i].fret;
+  if(!fret)continue;
+  let j=i-1;
+  while(j>=0&&strings[j].fret>fret)j--;
+  if(j<0||strings[j].fret!==fret)count++
  }
- // Inversions retain common tones across the actual loop seam. Keep the
- // third and seventh of extended chords, leaving out the fifth first.
- const high=['Funk','Reggae','R&B'].includes(s.style);
- const floor=high?57:52;
- const pitches=closestKeys(c,prev).map(k=>k<floor?k+12:k).sort((a,b)=>a-b);
- if(pitches.length>4)pitches.splice(pitches.findIndex(k=>k%12===pc(c.root)),1);
- if(['Pop','Country','Latin'].includes(s.style)){
-  const root=48+pc(c.root);
-  if(root<pitches[0]-2)pitches.unshift(root);
-  if(pitches.length<5&&pitches[0]+12>pitches.at(-1))pitches.push(pitches[0]+12)
+ return count
+}
+function guitarShapes(c,style){
+ const id=c.root+c.q+' '+style;
+ if(grips.has(id))return grips.get(id);
+ const root=pc(c.root),third=c.steps[1],fifth=c.steps.find(n=>n>=6&&n<=8);
+ const power=style==='power',high=style==='high',acoustic=style==='acoustic';
+ const steps=power?[0,fifth??third]:c.steps;
+ const seventh=steps.find(x=>x===10||x===11);
+ const required=power?steps:[third,seventh,steps.at(-1)].filter(Number.isFinite);
+ if(steps.length<=4&&!power)required.push(0);
+ const options=[];
+ // Search adjacent strings within a hand span. All shapes are movable
+ // except for open strings, which are permitted only in first position.
+ for(let start=0;start<=3;start++){
+  function search(strings,low,top){
+   const len=strings.length;
+   if(len>=3){
+    const intervals=strings.map(v=>v.interval);
+    const first=intervals[0],last=strings.at(-1);
+    const missing=required.filter(x=>!intervals.includes(x%12)).length;
+    const unique=new Set(intervals).size;
+    const width=top-low;
+    const position=strings.find(v=>v.fret)?.fret||0;
+    if((len<=4||fingersNeeded(strings)<=4)&&(!power||first===0)){
+     const target=high?63:acoustic?54:58;
+     const middle=(strings[0].midi+last.midi)/2;
+     const cost=missing*35+(Math.min(steps.length,4)-unique)*6+
+      Math.abs(middle-target)*.58+Math.abs(len-(power?3:acoustic?5:4))*2+
+      (first!==0&&!high?4:0)+(acoustic?position*.65:0)+width*.75+
+      (len===4&&first===0&&steps.includes(14)?-4:0);
+     options.push({strings,cost,position});
+    }
+   }
+   const s=start+len;
+   if(s>5||len>=(power?3:acoustic?5:4))return;
+   for(const step of steps){
+    const fret=(root+step-tuning[s]+72)%12;
+    for(let f=fret;f<=15;f+=12){
+     const bottom=f?Math.min(low,f):low,cap=Math.max(top,f);
+     if(cap-bottom>3||cap>4&&(f===0||strings.some(v=>v.fret===0)))continue;
+     const midi=tuning[s]+f;
+     if(len&&midi<=strings.at(-1).midi)continue;
+     search([...strings,{string:s,fret:f,midi,interval:step%12}],bottom,cap)
+    }
+   }
+  }
+  search([],16,0)
  }
- return pitches
+ options.sort((a,b)=>a.cost-b.cost);
+ const result=options.slice(0,12);
+ grips.set(id,result);
+ return result
+}
+function guitarGrip(s,c,prev){
+ const style=s.style==='Metal'||s.style==='Rock'&&variationName(s)!=='Rock Ballad'?'power':
+  ['Funk','Reggae','R&B'].includes(s.style)?'high':
+  ['Pop','Country','Latin'].includes(s.style)?'acoustic':'normal';
+ const choices=guitarShapes(c,style);
+ const anchor=guitarShapes(prev,style)[0];
+ const rank=g=>g.cost+Math.abs(g.position-anchor.position)*.65-
+   g.strings.filter(x=>anchor.strings.some(y=>x.midi===y.midi&&x.string===y.string)).length*.65;
+ return choices.reduce((best,g)=>rank(g)<rank(best)?g:best).strings
 }
 
 function guitarPart(s,i,notes,warp,hash){
@@ -101,7 +160,7 @@ function guitarPart(s,i,notes,warp,hash){
  }
  const amp=[.8,1,1.13][s.power??1];
  parts.forEach(({t:a,end:b,c},idx)=>{
-  const chord=guitarVoicing(s,c,parts[idx-1]?.c||previousChord(s,i));
+  const chord=guitarGrip(s,c,parts[idx-1]?.c||previousChord(s,i)).map(v=>v.midi);
   const hits=attacks.filter(([t])=>t>=a&&t<b).sort((x,y)=>x[0]-y[0]);
   if(!hits.some(([,h])=>h!=='x')){
    if(hits.length)hits[0][1]='d';
@@ -123,12 +182,34 @@ function guitarPart(s,i,notes,warp,hash){
     const key=(tone===3?'a':'e')+src;
     const detune=feel*hash(t+pitch+bar)*2.4;
     const gain=velocity*(1-.045*k)/Math.sqrt(strings.length);
-    notes.push([3,at,key,2**((pitch-src+detune/100)/12),stop-at,gain,dead?'dead':palm||tone===4?'mute':'open'])
+    notes.push([3,at,key,2**((pitch-src+detune/100)/12),stop-at,gain,dead?'dead':palm||tone===4?'mute':'open',up?'up':'down'])
    })
   })
  })
 }
 
+// Original, short, sparse cabinet impulse responses at 32 kHz.
+// The reflected taps vary with drive. Acoustic guitar bypasses this stage.
+const cabinets=[
+ [[0,.92],[3,.19],[9,-.075],[19,.045],[37,-.03]],
+ [[0,.86],[2,.25],[6,.095],[11,-.15],[18,.08],[29,-.055],[48,.035]],
+ [[0,.83],[2,.25],[5,.15],[9,-.14],[15,.085],[23,-.065],[39,.035]],
+ null,[[0,.91],[3,.16],[11,-.085],[23,.05]]
+];
+function cabinet(samples,tone,frames){
+ const taps=cabinets[tone];
+ if(!taps)return;
+ // Work backwards so earlier input samples are still unfiltered.
+ const last=Math.min(samples.length-1,frames+512);
+ for(let j=last;j>=0;j--){
+  let y=0;
+  for(let k=0;k<taps.length;k++){
+   const tap=taps[k];
+   if(j>=tap[0])y+=tap[1]*samples[j-tap[0]]
+  }
+  samples[j]=y
+ }
+}
 // Drive the summed strings together so the amplifier reacts to the pick
 // dynamics and the intervals of the chord. Two low-pass stages tame the fizz.
 function finishGuitar(samples,tone,frames){
@@ -136,7 +217,7 @@ function finishGuitar(samples,tone,frames){
  const level=[.127,.101,.088,.102,.235][tone];
  const cutoff=[.64,.51,.42,.81,.56][tone];
  let body=0,cone=0,air=0,dc=0;
- for(let j=0;j<frames;j++){
+ for(let j=0;j<Math.min(samples.length,frames+448);j++){
   const x=samples[j];
   body+=.033*(x-body);
   const pre=x-.92*body;
@@ -145,4 +226,5 @@ function finishGuitar(samples,tone,frames){
   dc+=.027*(air-dc);
   samples[j]=(air-dc)*level
  }
+ cabinet(samples,tone,frames)
 }

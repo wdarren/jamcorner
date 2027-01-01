@@ -1,17 +1,32 @@
 'use strict';
 let ctx=null,cur=null,pending=null,playing=false,offset=0,starting=false;
 const sec=s=>60*pulses(s)/s.bpm;
+// Same stereo positions, short reflections and level trim for both engines.
+// Mono Web Audio panning is equal power. Compensate its -3 dB centre.
+function stagePosition(s,k){
+ const space=s.space??1;
+ const pan=[0,0,-.19,.21][k]*(space===2?1.25:1);
+ const angle=(pan+1)*Math.PI/4;
+ return {pan,left:Math.SQRT2*Math.cos(angle),right:Math.SQRT2*Math.sin(angle),
+  send:k===1?0:[0,.066,.1][space],delays:space===2?[.043,.064]:[.023,.037]}
+}
 function buildBus(st){
  const master=ctx.createGain(),dist=ctx.createWaveShaper(),curve=new Float32Array(8193);
  for(let i=0;i<curve.length;i++)curve[i]=.91*Math.tanh((i/4096-1)*1.44);
  dist.curve=curve;dist.connect(master);const probe=ctx.createAnalyser();probe.fftSize=2048;
  master.connect(probe);probe.connect(ctx.destination);
  const buses=instruments.map((_,i)=>{
-  let bus=ctx.createGain();bus.gain.value=activeLevel(st,i);bus.connect(dist);
-  if(i!==1){
-   [1540,2130].forEach((v,j)=>{
+  let bus=ctx.createGain();bus.gain.value=activeLevel(st,i);
+  const spot=stagePosition(st,i);
+  if(spot.pan&&ctx.createStereoPanner){
+   const pan=ctx.createStereoPanner(),trim=ctx.createGain();
+   pan.pan.value=spot.pan;trim.gain.value=Math.SQRT2;
+   bus.connect(pan).connect(trim).connect(dist)
+  }else bus.connect(dist);
+  if(spot.send){
+   spot.delays.forEach((v,j)=>{
     let delay=ctx.createDelay(),level=ctx.createGain();
-    delay.delayTime.value=v/44100;level.gain.value=.092;
+    delay.delayTime.value=v;level.gain.value=spot.send;
     bus.connect(delay).connect(level);
     if(ctx.createStereoPanner){let pan=ctx.createStereoPanner();pan.pan.value=j?1:-1;level.connect(pan).connect(dist)}else level.connect(dist)
    })
@@ -57,7 +72,7 @@ function place(run,arr,time,bus,skip=0){
 }
 let cycleCache=null;
 function prepareCycle(s){
- const key=JSON.stringify([s.seq,s.base,s.role,s.style,s.variant,s.meter,s.bpm,s.tones,s.power,s.fill,s.movement,s.complexity,s.swing,s.humanize,s.click,s.loop]);
+ const key=JSON.stringify([s.seq,s.base,s.role,s.style,s.variant,s.meter,s.bpm,s.tones,s.power,s.fill,s.movement,s.complexity,s.swing,s.humanize,s.evolve,s.pocket,s.space,s.click,s.loop]);
  if(cycleCache?.key!==key){
   cycleCache=null;
   cycleCache={key,...makeCycle(s,n=>ctx.createBuffer(1,n,SR))}
@@ -74,7 +89,7 @@ function schedule(run){
   if(!s.loop&&run.index>=bars)break;
   const t=stamp(run.index),end=stamp(run.index+1);
   if(end>ctx.currentTime){
-   const data=renderBar(s,run.index%bars);
+   const data=renderBar(passSettings(s,Math.floor(run.index/bars)),run.index%bars);
    const when=Math.max(t,run.start,ctx.currentTime);
    if(when<end){
     data.forEach((arr,k)=>place(run,arr,when,run.buses[k],when-t));
@@ -119,7 +134,9 @@ function livePos(){
 function liveStart(bar,count=false,queue=false){
  const s=playSheet(JSON.parse(JSON.stringify(state))),len=sec(s);
  const duration=Math.round(len*s.seq.length*SR)/SR;
- const buffered=duration<=120;
+ // Cap a complete five-stem buffer at about 38 MB. Stream changing
+ // passes on the audio clock instead of caching four copies on tablets.
+ const buffered=duration<=60&&!(s.evolve&&s.loop);
  if(!buffered)cycleCache=null;
  const cycle=buffered?prepareCycle(s):null;
  const pre=count?Math.round(len*SR):0,when=ctx.currentTime+.055;
@@ -163,9 +180,17 @@ function liveStart(bar,count=false,queue=false){
  }
  run.hasPeak=false;showTransport();return true
 }
+// Limit distinct rendered takes independently of the number of times a
+// native audio element repeats their PCM data. Round just as the clock does.
+function compatibilityTakes(s){
+ const frames=Math.round(sec(s)*s.seq.length*SR);
+ return !s.evolve?1:frames<=60*SR?4:2
+}
 function* makeWav(st,withClick=false,leadIn=false,repeats=1){
- const bars=st.seq.length,pre=leadIn?Math.round(sec(st)*SR):0,N=pre+Math.round(sec(st)*bars*SR),data=new ArrayBuffer(44+N*4),v=new DataView(data);
- const total=pre+(N-pre)*repeats;
+ const bars=st.seq.length,pre=leadIn?Math.round(sec(st)*SR):0;
+ const period=Math.round(sec(st)*bars*SR),passes=Math.min(repeats,compatibilityTakes(st));
+ const data=new ArrayBuffer(44+(pre+period*passes)*4),v=new DataView(data);
+ const total=pre+period*repeats;
  function textAt(i,s){for(let c of s)v.setUint8(i++,c.charCodeAt(0))}
  textAt(0,'RIFF');v.setUint32(4,total*4+36,true);textAt(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,SR,true);v.setUint32(28,4*SR,true);v.setUint16(32,4,true);v.setUint16(34,16,true);textAt(36,'data');v.setUint32(40,total*4,true);
  if(pre){
@@ -175,33 +200,40 @@ function* makeWav(st,withClick=false,leadIn=false,repeats=1){
  }
  // Mix a bar at a time, carrying the instrument releases into the next bar.
  const left=new Float32Array(SR*3),right=new Float32Array(SR*3);
- const dL=Math.round(1540*SR/44100),dR=Math.round(2130*SR/44100);
+ const stage=instruments.map((_,k)=>stagePosition(st,k));
  const warmup=Math.ceil(3/sec(st));
- for(let b=1-warmup;b<=bars;b++){
-  let i=((b-1)%bars+bars)%bars,tracks=renderBar(st,i),start=Math.round(i*sec(st)*SR),len=Math.round((i+1)*sec(st)*SR)-start;
+ for(let b=1-warmup;b<=bars*passes;b++){
+  const i=((b-1)%bars+bars)%bars,pass=Math.floor((b-1)/bars);
+  const take=pass<0?((pass%passes)+passes)%passes:pass;
+  const tracks=renderBar(passSettings(st,take),i),start=Math.round(i*sec(st)*SR);
+  const len=Math.round((i+1)*sec(st)*SR)-start;
   const l=new Float32Array(len+left.length),r=new Float32Array(len+left.length);
   l.set(left);r.set(right);
   for(let k=0;k<tracks.length;k++){
    const g=activeLevel(st,k),t=tracks[k];if(!g)continue;
+   const spot=stage[k],[dL,dR]=spot.delays.map(v=>Math.round(v*SR));
    for(let j=0;j<t.length;j++){
-    let f=t[j]*g;l[j]+=f;r[j]+=f;
-    if(k!==1){l[j+dL]+=f*.092;r[j+dR]+=f*.092}
+    const f=t[j]*g;l[j]+=f*spot.left;r[j]+=f*spot.right;
+    if(spot.send){l[j+dL]+=f*spot.send;r[j+dR]+=f*spot.send}
    }
   }
   left.set(l.subarray(len));right.set(r.subarray(len));
   if(b>0&&withClick){metronome(st,l,len);metronome(st,r,len)}
   if(b>0)for(let j=0;j<len;j++){
-   let z=44+(pre+start+j)*4;v.setInt16(z,29819*Math.tanh(l[j]*1.44),true);v.setInt16(z+2,29819*Math.tanh(r[j]*1.44),true)
+   let z=44+(pre+pass*period+start+j)*4;v.setInt16(z,29819*Math.tanh(l[j]*1.44),true);v.setInt16(z+2,29819*Math.tanh(r[j]*1.44),true)
   }
-  if(b>=0)yield Math.round(100*b/bars);
+  if(b>=0)yield Math.round(100*b/(bars*passes));
  }
  const pcm=new Blob([data],{type:'audio/wav'});
- if(repeats===1)return pcm;
- // The compatibility player may pause while seeking. Reuse PCM by reference
- // for multiple passes. No decoder restart or re-render per pass.
- return new Blob([pcm,...Array(repeats-1).fill(pcm.slice(44+pre*4))],{type:'audio/wav'})
+ if(repeats===passes)return pcm;
+ const blocks=[pcm];
+ for(let pass=passes;pass<repeats;pass+=passes){
+  blocks.push(pcm.slice(44+pre*4,44+(pre+period*Math.min(passes,repeats-pass))*4))
+ }
+ return new Blob(blocks,{type:'audio/wav'})
 }
 async function exportWav(st){
+ await prepareBanks(st);
  const chunks=makeWav(st);
  for(let result;;){
   result=chunks.next();
@@ -250,7 +282,10 @@ function nativeStart(bar,count){
  media=m;
  try{
   if(key!==cacheKey){
-   const blob=rendered(s,count,s.loop?Math.ceil(300/m.duration):1),old=cacheURL;
+   // Bound compatibility-mode rendering to four distinct short passes.
+   const passes=compatibilityTakes(s);
+   const repeats=s.loop?passes*Math.ceil(300/(passes*m.duration)):1;
+   const blob=rendered(s,count,repeats),old=cacheURL;
    cacheURL=URL.createObjectURL(blob);cacheKey=key;
    mediaEl.src=cacheURL;
    if(old)URL.revokeObjectURL(old);
@@ -287,23 +322,41 @@ function fallback(e,lead=false){
  toast(tr('fallback'));
  startAt(p,lead&&p===0)
 }
+function bankFailure(token){
+ if(token!==seqId)return;
+ stop(false);toast(tr('bankError'))
+}
 function startAt(bar,count=false){
  clearEngine();bar=Math.min(spanCount(state)-.001,Math.max(0,bar));offset=bar;
  if(!hasSound(state)){showTransport();toast(tr('muted'));return}
- if(mode!=='live'){nativeStart(bar,count);return}
- const token=seqId;
- starting=true;
+ const token=seqId,loading=prepareBanks(state);
+ starting=true;showTransport();
+ if(loading)toast(tr('loadingBank'));
+ if(mode!=='live'){
+  const begin=()=>{if(token===seqId){starting=false;nativeStart(bar,count)}};
+  if(loading)loading.then(begin,()=>bankFailure(token));else begin();
+  return
+ }
+ // Resume inside the gesture, before waiting for network I/O. The watchdog
+ // measures AudioContext startup only, so a slow fetch cannot force fallback.
  try{
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
   if(!ctx||ctx.state==='closed')ctx=new (window.AudioContext||window.webkitAudioContext)();
   const resume=ctx.resume();
   watchdog=setTimeout(()=>{if(token===seqId&&starting)fallback(new Error('resume'),count)},1800);
-  Promise.resolve(resume).then(()=>{
+  const ready=Promise.resolve(resume).then(()=>{
    if(token!==seqId)return;
-   if(ctx.state!=='running')throw new Error(ctx.state);
-   starting=false;clearTimeout(watchdog);liveStart(bar,count)
+   clearTimeout(watchdog);
+   if(ctx.state!=='running')throw new Error(ctx.state)
+  });
+  Promise.all([ready,loading?.catch(()=>bankFailure(token))]).then(()=>{
+   if(token!==seqId)return;
+   starting=false;liveStart(bar,count)
   }).catch(e=>{if(token===seqId)fallback(e,count)})
- }catch(e){fallback(e,count)}
+ }catch(e){
+  loading?.catch(()=>{});
+  fallback(e,count)
+ }
 }
 function playPause(){
  if(playing||starting){stop(false);return}
@@ -315,7 +368,18 @@ function seek(value){
  else if(playing||starting)startAt(offset);
  paintPosition()
 }
+let changeId=0;
 function changed(onBar=false){
+ const ticket=++changeId,token=seqId;
+ if(playing){
+  const loading=prepareBanks(state);
+  if(loading){
+   toast(tr('loadingBank'));
+   const relevant=()=>ticket===changeId&&token===seqId;
+   loading.then(()=>{if(relevant())changed(onBar)},()=>{if(relevant())bankFailure(token)});
+   return
+  }
+ }
  const p=pos();offset=p>=spanCount(state)?0:Math.max(0,p);
  if(onBar&&playing&&cur&&hasSound(state)){
   try{if(liveStart(0,false,true)){toast(tr('nextBar'));return}}

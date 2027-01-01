@@ -1,6 +1,24 @@
 # JamCorner changelog
 
-## 1.2 · Unreleased / 待發布
+## 1.5 · Unreleased / 待發布
+
+### English
+
+- The drummer rotates existing hits and varies snare answers, hat openings and phrase endings. Bass lines favour playable octaves and coordinate attacks with the kick. Slides, hammer-ons and muted pickups use the existing samples.
+- Rhythm guitar chooses standard-tuning grips, differentiates pick direction and uses short modelled cabinet responses. Keys make room for guitar, leave selected roots to bass and roll sustained pop chords.
+- Band settings adds optional loop variation, Push and Lay back, and Dry, Studio and Club rooms. Stereo placement, track EQ and peak control apply in Continuous, Compatibility and WAV playback. WAV exports the first pass.
+- Added `jam_variation`, `jam_pocket` and `jam_room` to Markdown and local sessions. Older charts open with Fixed, On beat and Studio. Both playing modes and all 56 rhythms remain available.
+- Deferred extra sample banks, bounded decoded caches and switched long or varying loops to scheduled bars in Continuous mode. Added the [Funk Pocket chart](examples/funk-pocket.md), bilingual help, arrangement tests and optional browser checks.
+
+### 繁體中文
+
+- 鼓組輪替既有取樣，變奏會調整小鼓輕擊、鈸的開合及句尾。貝斯依前後音選擇八度，配合大鼓重音，使用原有取樣模擬滑音、擊弦和消音。
+- 節奏吉他依標準調弦選擇指法與把位，區分上下刷並加入短脈衝音箱模擬。鍵盤避開吉他重音，在部分和弦省略根音，流行樂長和弦加入分解彈奏。
+- 新增「樂團演奏」，可切換固定或變奏、調整進拍及選擇三種空間。連續播放、相容播放與 WAV 共用立體聲配置、各軌等化和峰值控制。WAV 匯出第一輪。
+- Markdown 與本機練習紀錄新增 `jam_variation`、`jam_pocket`、`jam_room`。舊譜預設為固定、正拍與錄音室。保留兩種練習模式與 56 種節奏。
+- 其他音色依需要載入，限制解碼快取容量。連續播放遇到長選段及循環變奏時改用逐小節排程。新增 [Funk Pocket 範例](examples/funk-pocket.md)、中英文說明、編曲測試和選用的瀏覽器測試。
+
+## 1.2
 
 ### English
 

@@ -48,6 +48,9 @@ function changeRole(s,role){
  Object.assign(s,readMix(s.otherMix,role),{role,otherMix:previous})
 }
 function ensureRhythm(s){
+ s.evolve=s.evolve===true;
+ if(![0,1,2].includes(s.pocket))s.pocket=0;
+ if(![0,1,2].includes(s.space))s.space=1;
  if(![0,1,2].includes(s.complexity))s.complexity=1;
  if(![0,1,2].includes(s.humanize))s.humanize=1;
  if(!Number.isInteger(s.swing)||s.swing<50||s.swing>75)s.swing=null;
